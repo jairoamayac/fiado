@@ -1,13 +1,13 @@
 import * as S from "@stellar/stellar-sdk";
-import artifacts from "../../caatinga.artifacts.json";
+import artifacts from "../../../caatinga.artifacts.json";
 
 export { S };
 export const NET = S.Networks.TESTNET;
 export const server = new S.rpc.Server("https://soroban-testnet.stellar.org");
 
 // Contract IDs come straight from Caatinga's artifacts: redeploy -> the app follows.
-const C = artifacts.networks.testnet.contracts;
-const id = (n) => C[n].contractId;
+const C = artifacts.networks.testnet.contracts as Record<string, { contractId: string }>;
+const id = (n: string) => C[n].contractId;
 export const CIRCLE_USDC = "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
 export const REFLECTOR = "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63";
 export const IDS = {
@@ -15,44 +15,50 @@ export const IDS = {
   oracle: id("price_oracle"),
   guard: id("margin_guard"),
 };
-export const MARKETS = {
-  fusd: { label: "fUSD (demo)", stable: id("fusd"), pool: id("credit_pool"), libreta: id("libreta"), faucet: true },
-  usdc: { label: "USDC de Circle", stable: CIRCLE_USDC, pool: id("credit_pool_usdc"), libreta: id("libreta_usdc"), faucet: false },
+export type MarketId = "fusd" | "usdc";
+export type Market = { label: string; symbol: string; stable: string; pool: string; libreta: string; faucet: boolean };
+export const MARKETS: Record<MarketId, Market> = {
+  fusd: { label: "fUSD", symbol: "fUSD", stable: id("fusd"), pool: id("credit_pool"), libreta: id("libreta"), faucet: true },
+  usdc: { label: "USDC · Circle", symbol: "USDC", stable: CIRCLE_USDC, pool: id("credit_pool_usdc"), libreta: id("libreta_usdc"), faucet: false },
 };
 
 const READER = "GAI5EMWHRORZSZTKQKPFPEBDEMEI2S546SYCWCQTCH4MKK2SWYDVGYCR"; // only used to simulate reads
 
 export const D = 10_000_000n;
-export const toUnits = (s) => {
+export const toUnits = (s: string | number): bigint => {
   const [i, f = ""] = String(s).trim().split(".");
   return BigInt(i || 0) * D + BigInt((f + "0000000").slice(0, 7));
 };
-export const fmt = (n, d = 2) => (Number(n ?? 0) / 1e7).toLocaleString("es", { maximumFractionDigits: d });
-export const short = (a) => (a ? `${a.slice(0, 5)}…${a.slice(-4)}` : "");
+export const fmt = (n: bigint | number | null | undefined, d = 2, loc = "es") => (Number(n ?? 0) / 1e7).toLocaleString(loc, { maximumFractionDigits: d });
+export const short = (a?: string | null) => (a ? `${a.slice(0, 5)}…${a.slice(-4)}` : "");
 export const v = {
-  addr: (a) => S.nativeToScVal(a, { type: "address" }),
-  i128: (n) => S.nativeToScVal(BigInt(n), { type: "i128" }),
-  sym: (s) => S.nativeToScVal(s, { type: "symbol" }),
-  u32: (n) => S.nativeToScVal(n, { type: "u32" }),
-  other: (s) => S.xdr.ScVal.scvVec([S.xdr.ScVal.scvSymbol("Other"), S.xdr.ScVal.scvSymbol(s)]),
+  addr: (a: string) => S.nativeToScVal(a, { type: "address" }),
+  i128: (n: bigint | number) => S.nativeToScVal(BigInt(n), { type: "i128" }),
+  sym: (s: string) => S.nativeToScVal(s, { type: "symbol" }),
+  u32: (n: number) => S.nativeToScVal(n, { type: "u32" }),
+  other: (s: string) => S.xdr.ScVal.scvVec([S.xdr.ScVal.scvSymbol("Other"), S.xdr.ScVal.scvSymbol(s)]),
 };
 
-const op = (contract, fn, args) => new S.Contract(contract).call(fn, ...args);
+type Arg = ReturnType<typeof S.nativeToScVal>;
+export type Signer = (tx: S.Transaction) => Promise<S.Transaction>;
+const op = (contract: string, fn: string, args: Arg[]) => new S.Contract(contract).call(fn, ...args);
 
-export async function read(contract, fn, args = [], from) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function read<R = any>(contract: string, fn: string, args: Arg[] = [], from?: string | null): Promise<R> {
   const tx = new S.TransactionBuilder(new S.Account(from || READER, "0"), { fee: "100", networkPassphrase: NET })
     .addOperation(op(contract, fn, args)).setTimeout(30).build();
   const sim = await server.simulateTransaction(tx);
   if (S.rpc.Api.isSimulationError(sim)) throw new Error(sim.error);
-  return S.scValToNative(sim.result.retval);
+  return S.scValToNative(sim.result!.retval) as R;
 }
 
-export const safeRead = (...a) => read(...a).catch(() => null);
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const safeRead = <R = any>(...a: Parameters<typeof read>) => read<R>(...a).catch(() => null);
 
 // signer: async (tx: Transaction) => Transaction (signed)
-export async function write(signer, from, contract, fn, args) {
+export async function write(signer: Signer, from: string, contract: string, fn: string, args: Arg[]): Promise<string> {
   const acct = await server.getAccount(from);
-  let tx = new S.TransactionBuilder(acct, { fee: "1000000", networkPassphrase: NET })
+  let tx: S.Transaction = new S.TransactionBuilder(acct, { fee: "1000000", networkPassphrase: NET })
     .addOperation(op(contract, fn, args)).setTimeout(120).build();
   tx = await server.prepareTransaction(tx);
   const signed = await signer(tx);
@@ -67,19 +73,19 @@ export async function write(signer, from, contract, fn, args) {
   throw new Error("Tiempo de espera agotado");
 }
 
-export async function friendbot(addr) {
+export async function friendbot(addr: string) {
   const r = await fetch(`https://friendbot.stellar.org/?addr=${addr}`);
   if (!r.ok && r.status !== 400) throw new Error("Friendbot no respondió");
 }
 
-export async function accountExists(addr) {
+export async function accountExists(addr: string) {
   try { await server.getAccount(addr); return true; } catch { return false; }
 }
 
 // Borrowers seen in recent `pay` events (RPC keeps ~7 days): feeds the liquidation radar.
-export async function recentBorrowers(libreta) {
+export async function recentBorrowers(libreta: string): Promise<string[]> {
   const { sequence } = await server.getLatestLedger();
-  const filters = [{ type: "contract", contractIds: [libreta] }];
+  const filters: S.rpc.Api.EventFilter[] = [{ type: "contract", contractIds: [libreta] }];
   // The RPC scans a bounded ledger window per call: keep paging with the cursor, even on empty pages.
   let res = await server.getEvents({ startLedger: Math.max(sequence - 17000, 1), filters, limit: 200 });
   const events = [...res.events];
@@ -89,7 +95,7 @@ export async function recentBorrowers(libreta) {
     res = await server.getEvents({ cursor: res.cursor, filters, limit: 200 });
     events.push(...res.events);
   }
-  const set = new Set();
+  const set = new Set<string>();
   for (const e of events) {
     for (const t of e.topic.slice(1)) {
       try { const a = S.scValToNative(t); if (typeof a === "string" && a.startsWith("G")) set.add(a); } catch {}
@@ -99,14 +105,14 @@ export async function recentBorrowers(libreta) {
 }
 
 // Contract error codes -> Spanish. The first `Error(Contract, #N)` in the diagnostics is the root cause.
-const CODES = {
+const CODES: Record<string, Record<number, string>> = {
   libreta: { 1: "monto inválido", 2: "primero fija tu mandato", 3: "supera tu tope por pago", 4: "supera tu tope diario", 5: "esa libreta no está en mora", 6: "máximo 50 % de la deuda por cobro", 7: "colateral insuficiente", 8: "comisión inválida" },
   guard: { 1: "el precio del oráculo está viejo (>1 h): corre el relayer", 2: "el guardián dijo no: tu margen quedaría bajo 150 %" },
   pool: { 1: "pool sin borrower", 2: "monto inválido", 3: "el pool no tiene liquidez suficiente", 4: "no tienes tantas shares" },
   token: { 1: "monto negativo", 2: "saldo insuficiente", 3: "allowance insuficiente", 4: "ya usaste el faucet con esta dirección" },
 };
-export function humanize(e, ctx = "libreta") {
-  const m = String(e?.message || e);
+export function humanize(e: unknown, ctx = "libreta"): string {
+  const m = String((e as Error)?.message || e);
   if (/trustline/i.test(m)) return "te falta la trustline de USDC en tu wallet";
   const codes = [...m.matchAll(/Error\(Contract, #(\d+)\)/g)].map((x) => +x[1]);
   if (codes.length) {

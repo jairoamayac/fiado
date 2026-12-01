@@ -1,0 +1,2 @@
+{ "name": "Fiado", "short_name": "Fiado", "start_url": "/", "display": "standalone", "background_color": "#FBF7EE", "theme_color": "#F7931A",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }] }

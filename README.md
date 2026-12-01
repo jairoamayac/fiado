@@ -81,14 +81,26 @@ por pago, con mandato on-chain.
 npm run web          # http://localhost:5174
 ```
 
-- **Entrar con email o Google (Privy)**: crea una wallet Stellar embebida, sin extensión. Se firma el hash de la transacción con ed25519 (`useSignRawHash`). La cuenta se fondea sola con Friendbot.
-- **O con tu wallet** vía Stellar Wallets Kit: Freighter, xBull, Albedo, Lobstr, Hana, Rabet, Ledger…
-- **Dos mercados con el mismo código**: fUSD de demo y **USDC real de Circle** (testnet), ambos respaldados por el mismo tBTC y el mismo guardián.
-- **Pagar**: respaldo, mandato, pago con vista previa del margen, repago, retiro, libreta exportable a CSV.
-- **Cobrar**: la tienda genera un QR/link de cobro; el cliente lo abre con todo prellenado.
-- **Ahorrar**: depositar/retirar del pool, utilización y shares.
-- **Liquidar**: radar de mora construido con eventos `pay` del RPC; botón "Cobrar 50 %".
-- **Precio**: Reflector (SEP-40) vs oráculo de Fiado. `npm run relayer` sincroniza el precio real; `npm run crash` lo baja 50 % para la demo.
+App móvil (PWA) en **TypeScript + React + Tailwind v4 + shadcn/ui**, en **español, portugués e inglés**.
+
+- **Identidad propia, "Cuaderno y sats"**: papel de libreta con renglones y margen rojo, naranja bitcoin, menta dólar y azul renglón. Las entradas de la libreta van con letra manuscrita (Caveat). Tiene un set de iconos de línea propios y otro de ilustraciones "clay" en SVG (libreta, moneda ₿, moneda $, escudo, alcancía, tienda, martillo, gráfico). Todo está en `web/src/brand/`.
+- **Cuatro temas**: Cuaderno, Noche, Sats y Menta.
+- **Entrar con email o Google (Privy)**: crea una wallet Stellar embebida, sin extensión, y firma el hash de la transacción con ed25519 (`useSignRawHash`). Friendbot fondea la cuenta sola.
+- **O con tu wallet**, vía Stellar Wallets Kit: Freighter, xBull, Albedo, Lobstr, Hana, Rabet, Ledger…
+- **Dos mercados con el mismo código**: fUSD de demo y **USDC real de Circle** (testnet).
+- **Inicio**:
+  - cuánto puedes pagar, con un anillo de margen y marcas en 120 % y 150 %;
+  - acciones rápidas;
+  - los 3 pasos para empezar;
+  - la libreta, exportable a CSV.
+- **Pagar**: monto grande, notas rápidas y una vista previa de lo que revisarán los contratos (comisión, tope del mandato y margen después del pago).
+- **Cobrar**: QR con el logo de Fiado y link de cobro prellenado.
+- **Ahorrar**: depositar o retirar del pool, utilización y tus partes.
+- **Más**:
+  - radar de mora (eventos `pay` del RPC) con el botón "Cobrar 50 %";
+  - precio de Reflector contra el oráculo de Fiado;
+  - idioma, tema y contratos.
+- **Relayer**: `npm run relayer` sincroniza el precio real y `npm run crash` lo baja 50 % para la demo.
 
 Los IDs se leen de `caatinga.artifacts.json`: tras un `ctg deploy`, la app apunta sola a los contratos nuevos.
 
