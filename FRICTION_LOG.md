@@ -16,3 +16,11 @@ Entorno: `@caatinga/cli` 3.14.0, Stellar CLI 27.1.0, Rust 1.97.1, soroban-sdk 27
 | 7 | Mismo WASM dos veces | `tbtc` y `fusd` apuntan al mismo `path`/`wasm`; `ctg build` lo compila dos veces (una por entrada) en vez de una | Bajo (tiempo de build) | Deduplicar builds por `path` |
 
 Despliegue de referencia en testnet: ver [docs/ctg-status-testnet.txt](docs/ctg-status-testnet.txt).
+
+## Segunda ronda: mercado USDC (Circle)
+
+| # | Paso | Qué pasó | Impacto | Workaround / propuesta |
+|---|---|---|---|---|
+| 10 | `ctg deploy <contrato>` sobre un proyecto ya desplegado | Desplegar solo `credit_pool_usdc` y `libreta_usdc` funciona y reutiliza los IDs existentes, pero **no corre los `postDeploy`** (solo corren tras un deploy completo). Un deploy completo, a su vez, re-ejecutaría `set_borrower` sobre el pool viejo, que es de una sola escritura, y fallaría | Medio | Cablear a mano con `stellar contract invoke … set_borrower`. Propuesta: hooks con `contract` filtrables (`ctg wire --only credit_pool_usdc`) o idempotencia declarada (`skipIf`) |
+| 11 | Direcciones externas en `deployArgs` | Una dirección C… literal (USDC de Circle) funcionó como argumento; no hizo falta escapar como en #356 | — | Documentar que las direcciones literales sí se aceptan |
+| 12 | Frontend | `caatinga.artifacts.json` se importa directo desde Vite (`import artifacts from "../../caatinga.artifacts.json"`), así la app sigue cualquier redeploy sin copiar IDs | Positivo | Mencionarlo en la doc como patrón |

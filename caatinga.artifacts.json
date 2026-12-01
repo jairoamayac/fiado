@@ -135,6 +135,53 @@
             "timestamp": "2026-12-01T19:59:36.744Z",
             "checksum": "87eafee3c5f9ac2869831fe6321ea43948433c115eb7357d4aafc269c2bf35c0"
           }
+        },
+        "credit_pool_usdc": {
+          "contractId": "CDATTW5EYMV5L6SUIQI3WMPI7U7NN7V3WQJQ7YAC46J7WF5TTOBDCLUF",
+          "wasmHash": "7b69865fd76eea60f29f4c57f2a53b645b635393eaa54856095465e5e33b7f6f",
+          "deployedAt": "2026-12-01T23:00:13.732Z",
+          "sourcePath": "./contracts/credit_pool",
+          "wasmPath": "./target/wasm32v1-none/release/credit_pool.wasm",
+          "dependencies": [],
+          "resolvedDeployArgs": {
+            "admin": "fiado-admin",
+            "token": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+          },
+          "metadata": {
+            "gitCommit": "dee9922affcadc692c6d57061b1866b532a6ed8a",
+            "rustcVersion": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+            "caatingaVersion": "3.14.0",
+            "network": "testnet",
+            "timestamp": "2026-12-01T23:00:13.731Z",
+            "checksum": "7b69865fd76eea60f29f4c57f2a53b645b635393eaa54856095465e5e33b7f6f"
+          }
+        },
+        "libreta_usdc": {
+          "contractId": "CBR62AU5NC475TWOBU44K5XI5TM7OYBETQJQ5YKWI2W77P3EOIWYVN7Q",
+          "wasmHash": "87eafee3c5f9ac2869831fe6321ea43948433c115eb7357d4aafc269c2bf35c0",
+          "deployedAt": "2026-12-01T23:00:23.458Z",
+          "sourcePath": "./contracts/libreta",
+          "wasmPath": "./target/wasm32v1-none/release/libreta.wasm",
+          "dependencies": [
+            "tbtc",
+            "credit_pool_usdc",
+            "margin_guard"
+          ],
+          "resolvedDeployArgs": {
+            "collateral_token": "CCPCLPK72NZ6ED2B24OOPEJCXY2LZDB4EVV65N2EXNRXRHAPN2QXFQAY",
+            "stable_token": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+            "pool": "CDATTW5EYMV5L6SUIQI3WMPI7U7NN7V3WQJQ7YAC46J7WF5TTOBDCLUF",
+            "guard": "CBHGX5J32C4HUFJTCJ2Z4CWSQL5UEVZ7IAFJ2FTQS73RARHXLRTAPOWR",
+            "fee_bps": 50
+          },
+          "metadata": {
+            "gitCommit": "dee9922affcadc692c6d57061b1866b532a6ed8a",
+            "rustcVersion": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+            "caatingaVersion": "3.14.0",
+            "network": "testnet",
+            "timestamp": "2026-12-01T23:00:23.456Z",
+            "checksum": "87eafee3c5f9ac2869831fe6321ea43948433c115eb7357d4aafc269c2bf35c0"
+          }
         }
       },
       "dependencyGraph": {
@@ -151,6 +198,12 @@
           "tbtc",
           "fusd",
           "credit_pool",
+          "margin_guard"
+        ],
+        "credit_pool_usdc": [],
+        "libreta_usdc": [
+          "tbtc",
+          "credit_pool_usdc",
           "margin_guard"
         ]
       }

@@ -10,7 +10,11 @@
     "deploy": "ctg deploy --network testnet --source fiado-admin",
     "wire": "ctg wire --network testnet --source fiado-admin",
     "status": "ctg status --network testnet",
-    "extend": "bash scripts/extend.sh"
+    "extend": "bash scripts/extend.sh",
+    "web": "npm --prefix web run dev",
+    "web:build": "npm --prefix web run build",
+    "relayer": "bash scripts/relayer.sh",
+    "crash": "bash scripts/relayer.sh --crash 50"
   },
   "devDependencies": {
     "@caatinga/cli": "3.14.0",

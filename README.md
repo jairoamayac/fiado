@@ -74,3 +74,26 @@ idea sin repo), **Lumen Later** (BNPL sobre Soroban, live) y guardas de gasto pa
 (**SpendGuard**, **StellarGuard**). Fiado no reclama la idea: su aporte es la **composición**
 (guardián, oráculo, pool y libreta separados, cableados por Caatinga) y el formato de libreta
 por pago, con mandato on-chain.
+
+## App web (`web/`)
+
+```bash
+npm run web          # http://localhost:5174
+```
+
+- **Entrar con email o Google (Privy)**: crea una wallet Stellar embebida, sin extensión. Se firma el hash de la transacción con ed25519 (`useSignRawHash`). La cuenta se fondea sola con Friendbot.
+- **O con tu wallet** vía Stellar Wallets Kit: Freighter, xBull, Albedo, Lobstr, Hana, Rabet, Ledger…
+- **Dos mercados con el mismo código**: fUSD de demo y **USDC real de Circle** (testnet), ambos respaldados por el mismo tBTC y el mismo guardián.
+- **Pagar**: respaldo, mandato, pago con vista previa del margen, repago, retiro, libreta exportable a CSV.
+- **Cobrar**: la tienda genera un QR/link de cobro; el cliente lo abre con todo prellenado.
+- **Ahorrar**: depositar/retirar del pool, utilización y shares.
+- **Liquidar**: radar de mora construido con eventos `pay` del RPC; botón "Cobrar 50 %".
+- **Precio**: Reflector (SEP-40) vs oráculo de Fiado. `npm run relayer` sincroniza el precio real; `npm run crash` lo baja 50 % para la demo.
+
+Los IDs se leen de `caatinga.artifacts.json`: tras un `ctg deploy`, la app apunta sola a los contratos nuevos.
+
+| Mercado USDC | ID |
+|---|---|
+| credit_pool_usdc | [CDATTW5E…](https://stellar.expert/explorer/testnet/contract/CDATTW5EYMV5L6SUIQI3WMPI7U7NN7V3WQJQ7YAC46J7WF5TTOBDCLUF) |
+| libreta_usdc | [CBR62AU5…](https://stellar.expert/explorer/testnet/contract/CBR62AU5NC475TWOBU44K5XI5TM7OYBETQJQ5YKWI2W77P3EOIWYVN7Q) |
+| Reflector BTC/USD (externo) | [CCYOZJCO…](https://stellar.expert/explorer/testnet/contract/CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63) |
