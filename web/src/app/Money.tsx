@@ -36,7 +36,7 @@ export function Pay() {
 
   return (
     <Screen>
-      <Title kicker={f.M.symbol}>{t("pay_title")}</Title>
+      <Title>{t("pay_title")}</Title>
 
       {fromQr && (
         <Card tone="sky" className="flex items-center gap-3">
@@ -74,7 +74,7 @@ export function Pay() {
 
       {/* Preview: what the contracts will check */}
       <Card className="space-y-2.5">
-        <Row k={t("fee_line", { f: "" }).replace(/:\s*$/, "")} v={`$${fee.toFixed(4)}`} />
+        <Row k={t("fee_line")} v={`$${fee.toFixed(2)}`} />
         <Row k={t("per_payment")} v={cap === null ? "—" : `$${cap}`} bad={overCap} />
         <Row k={t("margin")} v={f.collUsd ? `${after.toFixed(0)} %` : "—"} bad={!!f.collUsd && !ok} good={!!f.collUsd && ok} />
         <div className="h-2 rounded-full bg-paper-2 overflow-hidden relative">
@@ -129,8 +129,7 @@ export function Collect() {
 
   return (
     <Screen>
-      <Title kicker={M.symbol} art={<ClayShop size={84} />}>{t("collect_title")}</Title>
-      <p className="text-ink-soft -mt-2">{t("collect_body")}</p>
+      <Title art={<ClayShop size={92} />}>{t("collect_title")}</Title>
 
       {valid && (
         <div className="relative rounded-[28px] bg-ink text-paper p-5 shadow-[var(--shadow-nav)]">
@@ -182,8 +181,7 @@ export function Save() {
 
   return (
     <Screen>
-      <Title kicker={M.symbol} art={<ClayPiggy size={88} />}>{t("save_title")}</Title>
-      <p className="text-ink-soft -mt-2">{t("save_body")}</p>
+      <Title art={<ClayPiggy size={92} />}>{t("save_title")}</Title>
 
       <div className="grid grid-cols-2 gap-3">
         <Card tone="mint"><Stat label={t("pool_assets")} value={`$${fmt(s.assets, 0, L)}`} /></Card>

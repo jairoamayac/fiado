@@ -46,29 +46,57 @@ export function Stat({ label, value, sub, className, valueClass }: { label: stri
 export const marginTone = (hp: number | null) =>
   hp === null ? "text-ink-soft" : hp >= 150 ? "text-dolar" : hp >= 120 ? "text-sats-edge" : "text-margen";
 
-/** Margin ring: 0–300 %, ticks at 120 % (liquidation) and 150 % (minimum to pay) */
-export function MarginRing({ hp, size = 112, onDark }: { hp: number | null; size?: number; onDark?: boolean }) {
+/**
+ * Margin gauge (half dial). Scale 100 % → 250 %+, three zones the contracts actually enforce:
+ *   < 120 % past due (anyone may liquidate) · 120–150 % careful (no new payments) · ≥ 150 % healthy.
+ * The needle shows the real margin; with no debt there is no needle and the center says so.
+ */
+const G_MIN = 100, G_MAX = 250;
+export function MarginRing({ hp, size = 128, onDark, hasBacking = true }: { hp: number | null; size?: number; onDark?: boolean; hasBacking?: boolean }) {
   const { t } = useI18n();
-  const r = 42, c = 2 * Math.PI * r;
-  const pct = hp === null ? 1 : Math.min(hp / 300, 1);
-  const col = hp === null ? "var(--dolar)" : hp >= 150 ? "var(--dolar)" : hp >= 120 ? "var(--sats)" : "var(--margen)";
-  const tick = (p: number) => {
-    const a = (p / 300) * 2 * Math.PI - Math.PI / 2;
-    return { x1: 50 + 36 * Math.cos(a), y1: 50 + 36 * Math.sin(a), x2: 50 + 48 * Math.cos(a), y2: 50 + 48 * Math.sin(a) };
+  const cx = 60, cy = 58, r = 46;
+  const ang = (v: number) => Math.PI + ((Math.min(Math.max(v, G_MIN), G_MAX) - G_MIN) / (G_MAX - G_MIN)) * Math.PI;
+  const pt = (v: number, rr = r) => [cx + rr * Math.cos(ang(v)), cy + rr * Math.sin(ang(v))] as const;
+  const arc = (a: number, b: number) => {
+    const [x1, y1] = pt(a), [x2, y2] = pt(b);
+    return `M${x1.toFixed(2)} ${y1.toFixed(2)} A${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
   };
-  const label = hp === null ? "∞" : `${Math.round(hp)}%`;
+  const ink = onDark ? "#2A1600" : "var(--ink)";
+  const dim = hp === null ? 0.35 : 1;
+  const tone = hp === null ? ink : hp >= 150 ? "var(--dolar)" : hp >= 120 ? (onDark ? "#7a3d00" : "var(--sats-edge)") : "var(--margen)";
+  const [nx, ny] = hp === null ? [cx, cy] : pt(hp, r - 14);
+  const big = hp === null ? "—" : hp > 999 ? "999+%" : `${Math.round(hp)}%`;
+  const sub = hp !== null ? t(hp >= 150 ? "margin_safe" : hp >= 120 ? "margin_warn" : "margin_risk")
+    : hasBacking ? t("margin_none") : t("no_backing");
   return (
-    <div className="relative" style={{ width: size, height: size }}>
-      <svg viewBox="0 0 100 100" className="-rotate-0">
-        <circle cx="50" cy="50" r={r} fill="none" stroke={onDark ? "rgba(42,22,0,.14)" : "color-mix(in oklab, var(--ink) 8%, transparent)"} strokeWidth="9" />
-        <circle cx="50" cy="50" r={r} fill="none" stroke={col} strokeWidth="9" strokeLinecap="round"
-          strokeDasharray={`${c * pct} ${c}`} transform="rotate(-90 50 50)" style={{ transition: "stroke-dasharray .8s ease" }} />
-        {[120, 150].map((p) => <line key={p} {...tick(p)} stroke={onDark ? "#2A1600" : "var(--ink)"} strokeWidth="1.6" strokeLinecap="round" opacity=".55" />)}
+    <div className="relative" style={{ width: size, height: size * 0.78 }}>
+      <svg viewBox="0 0 120 94" className="w-full h-full overflow-visible">
+        <g opacity={dim} strokeWidth="10" fill="none">
+          <path d={arc(G_MIN, 119)} stroke="var(--margen)" />
+          <path d={arc(121, 149)} stroke={onDark ? "#ffe2b0" : "var(--sats)"} />
+          <path d={arc(151, G_MAX)} stroke="var(--dolar)" />
+        </g>
+        {[120, 150].map((v) => {
+          const [x1, y1] = pt(v, r + 6), [x2, y2] = pt(v, r - 6), [lx, ly] = pt(v, r + 14);
+          return (
+            <g key={v}>
+              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={ink} strokeWidth="1.8" strokeLinecap="round" />
+              <text x={lx} y={ly + 2} textAnchor="middle" fontSize="8" fontFamily="JetBrains Mono" fill={ink} opacity=".75">{v}</text>
+            </g>
+          );
+        })}
+        {hp !== null && (
+          <g style={{ transition: "all .8s ease" }}>
+            <line x1={cx} y1={cy} x2={nx} y2={ny} stroke={ink} strokeWidth="3.2" strokeLinecap="round" />
+            <circle cx={cx} cy={cy} r="5" fill={ink} />
+            <circle cx={cx} cy={cy} r="2" fill={tone} />
+          </g>
+        )}
+        <text x={cx} y={hp === null ? cy - 2 : cy + 20} textAnchor="middle" fontSize={hp === null ? 20 : 15} fontWeight="700"
+          fontFamily="Inter" letterSpacing="-0.5" fill={hp === null ? ink : tone}>{big}</text>
+        <text x={cx} y={hp === null ? cy + 14 : cy + 31} textAnchor="middle" fontSize="7.5" fontFamily="JetBrains Mono"
+          fill={ink} opacity=".75" style={{ textTransform: "uppercase", letterSpacing: "0.08em" }}>{sub}</text>
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="num text-[22px] leading-none">{label}</span>
-        <span className="text-[10px] font-mono uppercase tracking-wider opacity-70 mt-1">{t("margin")}</span>
-      </div>
     </div>
   );
 }

@@ -103,7 +103,6 @@ function Radar() {
             <h2 className="text-[19px] font-semibold tracking-tight">{t("radar_title")}</h2>
             <Button variant="ghost" size="icon-sm" disabled={scan} onClick={load}><IconRefresh size={18} className={scan ? "animate-spin" : ""} /></Button>
           </div>
-          <Label>{t("radar_body")}</Label>
         </div>
       </div>
       {rows?.length ? rows.map(({ u, p, h }) => (
@@ -140,8 +139,6 @@ function Price() {
         <div className="rounded-2xl bg-sats-tint p-2.5"><Label className="text-[11px] m-0">{t("our_oracle")}</Label><p className="num text-[17px]">{usd(btcUsd)}</p><p className="text-[11px] text-ink-soft">{t("updated_ago", { t: ago(s.price?.timestamp) })}</p></div>
         <div className={cn("rounded-2xl p-2.5", Math.abs(diff) < 2 ? "bg-dolar-tint" : "bg-margen-tint")}><Label className="text-[11px] m-0">{t("diff")}</Label><p className="num text-[17px]">{diff.toFixed(1)}%</p><p className="text-[11px] text-ink-soft">{Math.abs(diff) < 2 ? t("in_sync") : t("crash_demo")}</p></div>
       </div>
-      <Label>{t("price_body").split("`").map((x, i) => (i % 2 ? <code key={i} className="font-mono text-[12px] bg-paper-2 rounded px-1">{x}</code> : x))}</Label>
-      {s.params && <Label className="font-mono text-[11.5px]">{t("guard")}: ≥{Number(s.params.min_ratio_bps) / 100}% · &lt;{Number(s.params.liq_ratio_bps) / 100}% · {Number(s.params.max_age_secs) / 60} min</Label>}
     </Card>
   );
 }

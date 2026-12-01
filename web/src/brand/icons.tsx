@@ -116,157 +116,21 @@ export const IconCheck = ({ size, ...p }: P) => (
   <svg {...base(size, p)}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
 );
 
-/* ---------- Clay illustrations ---------- */
+/* ---------- 3D illustrations ----------
+   AI renders (Seedream 5.5, one shared prompt so light and material match), background removed with
+   BiRefNet v2, cut and given a warm contact shadow by scripts/cut_icons.py. 384px WebP, ~30 KB each. */
 
 type C = { size?: number; className?: string };
-const Shadow = ({ id }: { id: string }) => (
-  <>
-    <defs>
-      <radialGradient id={`${id}-sh`} cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stopColor="rgb(42,22,0)" stopOpacity=".28" />
-        <stop offset="100%" stopColor="rgb(42,22,0)" stopOpacity="0" />
-      </radialGradient>
-    </defs>
-    <ellipse cx="60" cy="108" rx="34" ry="6" fill={`url(#${id}-sh)`} />
-  </>
+const clay = (name: string, alt: string) => ({ size = 96, className }: C) => (
+  <img src={`/brand/${name}.webp`} alt={alt} width={size} height={size} draggable={false}
+    className={className} style={{ width: size, height: size, objectFit: "contain" }} />
 );
 
-/** Glossy bitcoin coin, slightly tilted */
-export const ClayCoin = ({ size = 96, className }: C) => (
-  <svg width={size} height={size} viewBox="0 0 120 120" className={className}>
-    <Shadow id="coin" />
-    <defs>
-      <radialGradient id="coin-body" cx="35%" cy="28%" r="80%">
-        <stop offset="0%" stopColor="#FFE3B0" /><stop offset="30%" stopColor="#FFB547" />
-        <stop offset="70%" stopColor="#F7931A" /><stop offset="100%" stopColor="#B85F00" />
-      </radialGradient>
-      <linearGradient id="coin-edge" x1="0" x2="0" y1="0" y2="1">
-        <stop offset="0%" stopColor="#D97800" /><stop offset="100%" stopColor="#8F4700" />
-      </linearGradient>
-    </defs>
-    <ellipse cx="60" cy="62" rx="40" ry="38" fill="url(#coin-edge)" />
-    <ellipse cx="60" cy="56" rx="40" ry="38" fill="url(#coin-body)" />
-    <ellipse cx="60" cy="56" rx="30" ry="28.5" fill="none" stroke="#FFF2DB" strokeOpacity=".55" strokeWidth="2.5" />
-    <path d="M53 40v32M61 40v4M61 68v4M50 44h13a6 6 0 0 1 0 12H50m0 0h14.5a6.3 6.3 0 0 1 0 12.6H50"
-      fill="none" stroke="#5A2E00" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-    <ellipse cx="44" cy="32" rx="12" ry="6" fill="#fff" opacity=".55" transform="rotate(-28 44 32)" />
-  </svg>
-);
-
-/** Mint dollar coin */
-export const ClayDollar = ({ size = 96, className }: C) => (
-  <svg width={size} height={size} viewBox="0 0 120 120" className={className}>
-    <Shadow id="dol" />
-    <defs>
-      <radialGradient id="dol-body" cx="35%" cy="28%" r="80%">
-        <stop offset="0%" stopColor="#E6FFF2" /><stop offset="30%" stopColor="#7DE3B4" />
-        <stop offset="70%" stopColor="#1FA971" /><stop offset="100%" stopColor="#0C6B45" />
-      </radialGradient>
-    </defs>
-    <ellipse cx="60" cy="62" rx="38" ry="36" fill="#0B5E3C" />
-    <ellipse cx="60" cy="56" rx="38" ry="36" fill="url(#dol-body)" />
-    <path d="M70 45c-1.6-3.4-5.4-5.6-10-5.6-5.8 0-10 3-10 7.6s4.2 6.4 10 7.6 10.4 3.4 10.4 8-4.6 7.6-10.4 7.6c-5 0-8.8-2.2-10.4-6M60 34v6M60 70.4v6"
-      fill="none" stroke="#063B25" strokeWidth="5" strokeLinecap="round" />
-    <ellipse cx="44" cy="33" rx="11" ry="5.5" fill="#fff" opacity=".6" transform="rotate(-28 44 33)" />
-  </svg>
-);
-
-/** The libreta: a chunky notebook with orange cover, stitched spine and an elastic band */
-export const ClayLibreta = ({ size = 120, className }: C) => (
-  <svg width={size} height={size} viewBox="0 0 120 120" className={className}>
-    <Shadow id="lib" />
-    <defs>
-      <linearGradient id="lib-cover" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#FFC067" /><stop offset="55%" stopColor="#F7931A" /><stop offset="100%" stopColor="#C66A00" />
-      </linearGradient>
-      <linearGradient id="lib-pages" x1="0" x2="1">
-        <stop offset="0%" stopColor="#FFFDF6" /><stop offset="100%" stopColor="#E9E0CC" />
-      </linearGradient>
-    </defs>
-    <g transform="rotate(-8 60 60)">
-      <rect x="30" y="18" width="62" height="82" rx="9" fill="url(#lib-pages)" />
-      <rect x="24" y="14" width="62" height="82" rx="10" fill="url(#lib-cover)" />
-      <rect x="24" y="14" width="13" height="82" rx="6" fill="#B85F00" opacity=".45" />
-      <path d="M30.5 22v66" stroke="#FFE3B8" strokeWidth="2.2" strokeDasharray="4 5" strokeLinecap="round" />
-      <rect x="44" y="34" width="32" height="20" rx="5" fill="#FFF7EA" />
-      <path d="M49 41h22M49 47h14" stroke="#4D6BFE" strokeWidth="2.4" strokeLinecap="round" />
-      <rect x="74" y="14" width="5" height="82" fill="#16161D" opacity=".85" />
-      <ellipse cx="46" cy="22" rx="14" ry="4" fill="#fff" opacity=".45" />
-    </g>
-  </svg>
-);
-
-/** Shield guard in rule blue with a mint check */
-export const ClayShield = ({ size = 96, className }: C) => (
-  <svg width={size} height={size} viewBox="0 0 120 120" className={className}>
-    <Shadow id="shd" />
-    <defs>
-      <radialGradient id="shd-body" cx="35%" cy="25%" r="85%">
-        <stop offset="0%" stopColor="#DDE4FF" /><stop offset="35%" stopColor="#8098FF" />
-        <stop offset="75%" stopColor="#4D6BFE" /><stop offset="100%" stopColor="#2A3FB8" />
-      </radialGradient>
-    </defs>
-    <path d="M60 14 94 26v26c0 22-14.5 37-34 45-19.5-8-34-23-34-45V26z" fill="#2A3FB8" transform="translate(0 4)" />
-    <path d="M60 14 94 26v26c0 22-14.5 37-34 45-19.5-8-34-23-34-45V26z" fill="url(#shd-body)" />
-    <path d="m45 55 10 10 21-21" fill="none" stroke="#D9F4E6" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-    <ellipse cx="46" cy="27" rx="12" ry="4.5" fill="#fff" opacity=".5" transform="rotate(-18 46 27)" />
-  </svg>
-);
-
-/** Piggy bank in peach with a coin dropping in */
-export const ClayPiggy = ({ size = 96, className }: C) => (
-  <svg width={size} height={size} viewBox="0 0 120 120" className={className}>
-    <Shadow id="pig" />
-    <defs>
-      <radialGradient id="pig-body" cx="35%" cy="30%" r="80%">
-        <stop offset="0%" stopColor="#FFF1E6" /><stop offset="40%" stopColor="#FFB98A" /><stop offset="100%" stopColor="#E07440" />
-      </radialGradient>
-    </defs>
-    <rect x="38" y="84" width="10" height="16" rx="5" fill="#C9602E" /><rect x="70" y="84" width="10" height="16" rx="5" fill="#C9602E" />
-    <ellipse cx="58" cy="66" rx="38" ry="30" fill="url(#pig-body)" />
-    <ellipse cx="94" cy="66" rx="8" ry="10" fill="#F08C5A" /><circle cx="92" cy="64" r="1.8" fill="#8A3A12" /><circle cx="96" cy="68" r="1.8" fill="#8A3A12" />
-    <path d="M70 40 78 30 82 44z" fill="#F08C5A" /><circle cx="80" cy="56" r="3" fill="#3A1A08" />
-    <rect x="48" y="38" width="18" height="4" rx="2" fill="#8A3A12" opacity=".6" />
-    <g transform="translate(46 8)"><ellipse cx="10" cy="14" rx="10" ry="9.5" fill="#B85F00" /><ellipse cx="10" cy="12" rx="10" ry="9.5" fill="#F7931A" /><ellipse cx="7" cy="8" rx="3.5" ry="1.8" fill="#fff" opacity=".6" /></g>
-    <ellipse cx="42" cy="50" rx="10" ry="5" fill="#fff" opacity=".55" transform="rotate(-25 42 50)" />
-  </svg>
-);
-
-/** Shop stall (collect) with a QR sign */
-export const ClayShop = ({ size = 96, className }: C) => (
-  <svg width={size} height={size} viewBox="0 0 120 120" className={className}>
-    <Shadow id="shop" />
-    <rect x="24" y="50" width="72" height="50" rx="8" fill="#FFF7EA" stroke="#E9E0CC" strokeWidth="2" />
-    <path d="M20 34h80l-4 18H24z" fill="#4D6BFE" />
-    {[0, 1, 2, 3].map((i) => <path key={i} d={`M${30 + i * 20} 34h10l-2 18h-10z`} fill="#DDE4FF" />)}
-    <path d="M20 52c0 6 6 8 10 8s10-2 10-8c0 6 6 8 10 8s10-2 10-8c0 6 6 8 10 8s10-2 10-8c0 6 6 8 10 8s10-2 10-8" fill="#4D6BFE" />
-    <rect x="42" y="64" width="36" height="30" rx="5" fill="#16161D" />
-    <g fill="#FBF7EE"><rect x="47" y="69" width="8" height="8" rx="1.5" /><rect x="65" y="69" width="8" height="8" rx="1.5" /><rect x="47" y="81" width="8" height="8" rx="1.5" /><rect x="60" y="80" width="4" height="4" /><rect x="66" y="84" width="7" height="5" /></g>
-  </svg>
-);
-
-/** Gavel (liquidation radar) */
-export const ClayGavel = ({ size = 96, className }: C) => (
-  <svg width={size} height={size} viewBox="0 0 120 120" className={className}>
-    <Shadow id="gav" />
-    <rect x="22" y="92" width="56" height="10" rx="5" fill="#16161D" />
-    <g transform="rotate(-38 62 52)">
-      <rect x="58" y="48" width="9" height="52" rx="4.5" fill="#C66A00" />
-      <rect x="38" y="28" width="50" height="24" rx="8" fill="#E5484D" />
-      <rect x="38" y="28" width="50" height="8" rx="4" fill="#fff" opacity=".3" />
-      <rect x="34" y="30" width="6" height="20" rx="3" fill="#B3262B" /><rect x="86" y="30" width="6" height="20" rx="3" fill="#B3262B" />
-    </g>
-  </svg>
-);
-
-/** Price chart bubble */
-export const ClayChart = ({ size = 96, className }: C) => (
-  <svg width={size} height={size} viewBox="0 0 120 120" className={className}>
-    <Shadow id="ch" />
-    <rect x="18" y="22" width="84" height="72" rx="16" fill="#16161D" />
-    <rect x="18" y="22" width="84" height="72" rx="16" fill="url(#ch-g)" opacity=".12" />
-    <defs><linearGradient id="ch-g" x2="0" y2="1"><stop stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient></defs>
-    <path d="M30 76 46 60l12 9 26-26" fill="none" stroke="#F7931A" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-    <circle cx="84" cy="43" r="6" fill="#1FA971" stroke="#16161D" strokeWidth="3" />
-  </svg>
-);
+export const ClayLibreta = clay("libreta", "Libreta");
+export const ClayCoin = clay("coin", "Bitcoin");
+export const ClayDollar = clay("dollar", "Dólar");
+export const ClayShield = clay("shield", "Guardián");
+export const ClayPiggy = clay("piggy", "Ahorro");
+export const ClayShop = clay("shop", "Tienda");
+export const ClayGavel = clay("gavel", "Cobro");
+export const ClayChart = clay("chart", "Precio");

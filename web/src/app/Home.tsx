@@ -2,11 +2,11 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n, locale } from "@/lib/i18n";
-import { useFiado, ago } from "@/lib/fiado";
+import { useFiado } from "@/lib/fiado";
 import { useWallet } from "@/lib/wallet";
 import { IDS, fmt, toUnits, v } from "@/lib/stellar";
 import { ClayCoin, ClayLibreta, ClayShield, ClayDollar, IconPay, IconCollect, IconBitcoin, IconDollar, IconDownload, IconGuard, IconCheck } from "@/brand/icons";
-import { Card, Screen, MarginRing, MarginPill, Libreta, Sheet, Field, Label, Chips } from "./kit";
+import { Card, Screen, MarginRing, MarginPill, Libreta, Sheet, Field, Chips } from "./kit";
 import type { Tab } from "./App";
 
 const money = (n: number, l: string) => n.toLocaleString(locale(l as "es"), { style: "currency", currency: "USD", maximumFractionDigits: 2 });
@@ -18,13 +18,11 @@ export function Home({ go }: { go: (t: Tab) => void }) {
   const { s, M, hp } = f;
   const [sheet, setSheet] = useState<null | "backing" | "repay" | "mandate">(null);
   const hasPos = !!s.pos && s.pos.collateral > 0n;
-  const name = w.kind === "privy" && w.label?.includes("@") ? w.label.split("@")[0] : null;
 
   return (
     <Screen>
       <div className="flex items-center justify-between pt-1">
         <div>
-          <p className="text-ink-soft text-[15px]">{t("hello")}{name ? `, ${name}` : ""}</p>
           <h1 className="text-[26px] font-semibold tracking-[-0.03em]">{t("your_libreta")}</h1>
         </div>
         <MarginPill hp={hp} />
@@ -40,9 +38,8 @@ export function Home({ go }: { go: (t: Tab) => void }) {
             {f.loading ? <Skeleton className="h-12 w-40 bg-black/10 mt-1" /> : (
               <p className="num text-[46px] leading-[1.05] mt-1">{money(f.room, lang)}</p>
             )}
-            <p className="font-mono text-[12px] opacity-75 mt-1">{M.symbol} · {t("market")}</p>
           </div>
-          <MarginRing hp={hp} size={104} onDark />
+          <MarginRing hp={hp} size={128} onDark hasBacking={hasPos} />
         </div>
         <div className="relative mt-4 grid grid-cols-2 gap-2">
           <div className="rounded-2xl bg-white/25 backdrop-blur px-3 py-2.5">
@@ -53,7 +50,6 @@ export function Home({ go }: { go: (t: Tab) => void }) {
           <div className="rounded-2xl bg-white/25 backdrop-blur px-3 py-2.5">
             <p className="text-[12px] opacity-75">{t("debt")}</p>
             <p className="num text-[17px]">{money(f.debt, lang)}</p>
-            <p className="text-[11px] opacity-70">{t("margin_hint").split("·")[0]}</p>
           </div>
         </div>
       </div>
@@ -104,7 +100,7 @@ export function Home({ go }: { go: (t: Tab) => void }) {
             <IconGuard className="text-renglon" />
             <p className="font-semibold mt-2">{t("mandate")}</p>
             <p className="text-[13px] text-ink-soft">
-              {s.mandate ? `$${fmt(s.mandate.per_payment_cap, 0)} / $${fmt(s.mandate.daily_cap, 0)}` : t("no_mandate").split(":")[0]}
+              {s.mandate ? `$${fmt(s.mandate.per_payment_cap, 0)} / $${fmt(s.mandate.daily_cap, 0)}` : "—"}
             </p>
           </Card>
         </button>
@@ -112,7 +108,7 @@ export function Home({ go }: { go: (t: Tab) => void }) {
           <IconBitcoin className="text-sats-edge" />
           <p className="font-semibold mt-2">{t("btc_price")}</p>
           <p className="text-[13px] text-ink-soft">
-            {f.btcUsd ? money(f.btcUsd, lang).replace(/[.,]00$/, "") : "—"} · {t("updated_ago", { t: ago(s.price?.timestamp) })}
+            {f.btcUsd ? money(f.btcUsd, lang).replace(/[.,]00$/, "") : "—"}
           </p>
         </Card>
       </div>
@@ -201,12 +197,11 @@ export function MandateSheet({ open, onOpenChange }: SheetProps) {
   const [day, setDay] = useState(s.mandate ? String(Number(s.mandate.daily_cap) / 1e7) : "100");
   const me = w.address ? v.addr(w.address) : null;
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={t("mandate")} description={t("mandate_body")} art={<ClayShield size={64} />}>
+    <Sheet open={open} onOpenChange={onOpenChange} title={t("mandate")} art={<ClayShield size={64} />}>
       <div className="grid grid-cols-2 gap-2">
         <Field label={t("per_payment")} value={cap} onChange={setCap} suffix="$" inputMode="decimal" />
         <Field label={t("per_day")} value={day} onChange={setDay} suffix="$" inputMode="decimal" />
       </div>
-      <Label>{t("margin_hint")}</Label>
       <Button size="lg" className="w-full" disabled={busy || !me} onClick={async () => {
         if (await act(t("save_mandate"), M.libreta, "set_mandate", [me!, v.i128(toUnits(cap)), v.i128(toUnits(day))])) onOpenChange(false);
       }}>{t("save_mandate")}</Button>
