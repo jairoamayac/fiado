@@ -1,0 +1,160 @@
+{
+  "project": "fiado",
+  "networks": {
+    "testnet": {
+      "contracts": {
+        "tbtc": {
+          "contractId": "CCPCLPK72NZ6ED2B24OOPEJCXY2LZDB4EVV65N2EXNRXRHAPN2QXFQAY",
+          "wasmHash": "69e07c5fb3ab0567a630954ca2e825849e5a2ad9e516484e2fcdc94c94e8d22b",
+          "deployedAt": "2026-12-01T19:58:48.072Z",
+          "sourcePath": "./contracts/test_token",
+          "wasmPath": "./target/wasm32v1-none/release/test_token.wasm",
+          "dependencies": [],
+          "resolvedDeployArgs": {
+            "admin": "fiado-admin",
+            "name": "Fiado Test Bitcoin",
+            "symbol": "tBTC",
+            "faucet_amount": 100000
+          },
+          "metadata": {
+            "rustcVersion": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+            "caatingaVersion": "3.14.0",
+            "network": "testnet",
+            "timestamp": "2026-12-01T19:58:48.071Z",
+            "checksum": "69e07c5fb3ab0567a630954ca2e825849e5a2ad9e516484e2fcdc94c94e8d22b"
+          }
+        },
+        "fusd": {
+          "contractId": "CB4ZQSXN3VU6F2HBIYSGKHR5IMYAQLNT2ZRJYUBI4C5HUBFFKKMMTGEE",
+          "wasmHash": "69e07c5fb3ab0567a630954ca2e825849e5a2ad9e516484e2fcdc94c94e8d22b",
+          "deployedAt": "2026-12-01T19:58:52.624Z",
+          "sourcePath": "./contracts/test_token",
+          "wasmPath": "./target/wasm32v1-none/release/test_token.wasm",
+          "dependencies": [],
+          "resolvedDeployArgs": {
+            "admin": "fiado-admin",
+            "name": "Fiado Dollar",
+            "symbol": "fUSD",
+            "faucet_amount": 10000000000
+          },
+          "metadata": {
+            "rustcVersion": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+            "caatingaVersion": "3.14.0",
+            "network": "testnet",
+            "timestamp": "2026-12-01T19:58:52.623Z",
+            "checksum": "69e07c5fb3ab0567a630954ca2e825849e5a2ad9e516484e2fcdc94c94e8d22b"
+          }
+        },
+        "price_oracle": {
+          "contractId": "CA6KUWVOTEJ6KKCU5BKBEMSSHY7WUNDGMNRF3LJZGMELSCDCUXCD7D62",
+          "wasmHash": "3a38d42f658449a8f155f4278a0449decfb9c1363b71424da1d5a2ed3de6c3cb",
+          "deployedAt": "2026-12-01T19:59:02.427Z",
+          "sourcePath": "./contracts/price_oracle",
+          "wasmPath": "./target/wasm32v1-none/release/price_oracle.wasm",
+          "dependencies": [],
+          "resolvedDeployArgs": {
+            "admin": "fiado-admin",
+            "relayer": "fiado-admin"
+          },
+          "metadata": {
+            "rustcVersion": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+            "caatingaVersion": "3.14.0",
+            "network": "testnet",
+            "timestamp": "2026-12-01T19:59:02.426Z",
+            "checksum": "3a38d42f658449a8f155f4278a0449decfb9c1363b71424da1d5a2ed3de6c3cb"
+          }
+        },
+        "margin_guard": {
+          "contractId": "CBHGX5J32C4HUFJTCJ2Z4CWSQL5UEVZ7IAFJ2FTQS73RARHXLRTAPOWR",
+          "wasmHash": "3da6374eb3a54f7815bbfa253290e8b7bd2d75afdc9c77ae66142f3f00162508",
+          "deployedAt": "2026-12-01T19:59:12.259Z",
+          "sourcePath": "./contracts/margin_guard",
+          "wasmPath": "./target/wasm32v1-none/release/margin_guard.wasm",
+          "dependencies": [
+            "price_oracle"
+          ],
+          "resolvedDeployArgs": {
+            "admin": "fiado-admin",
+            "oracle": "CA6KUWVOTEJ6KKCU5BKBEMSSHY7WUNDGMNRF3LJZGMELSCDCUXCD7D62",
+            "min_ratio_bps": 15000,
+            "liq_ratio_bps": 12000,
+            "max_age_secs": 3600
+          },
+          "metadata": {
+            "rustcVersion": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+            "caatingaVersion": "3.14.0",
+            "network": "testnet",
+            "timestamp": "2026-12-01T19:59:12.258Z",
+            "checksum": "3da6374eb3a54f7815bbfa253290e8b7bd2d75afdc9c77ae66142f3f00162508"
+          }
+        },
+        "credit_pool": {
+          "contractId": "CBRS675CIENE4PPYNI7QJMVAAMALBLUUFLRFCMFXZRY35YHTKVQSZFEU",
+          "wasmHash": "7b69865fd76eea60f29f4c57f2a53b645b635393eaa54856095465e5e33b7f6f",
+          "deployedAt": "2026-12-01T19:59:22.147Z",
+          "sourcePath": "./contracts/credit_pool",
+          "wasmPath": "./target/wasm32v1-none/release/credit_pool.wasm",
+          "dependencies": [
+            "fusd"
+          ],
+          "resolvedDeployArgs": {
+            "admin": "fiado-admin",
+            "token": "CB4ZQSXN3VU6F2HBIYSGKHR5IMYAQLNT2ZRJYUBI4C5HUBFFKKMMTGEE"
+          },
+          "metadata": {
+            "rustcVersion": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+            "caatingaVersion": "3.14.0",
+            "network": "testnet",
+            "timestamp": "2026-12-01T19:59:22.146Z",
+            "checksum": "7b69865fd76eea60f29f4c57f2a53b645b635393eaa54856095465e5e33b7f6f"
+          }
+        },
+        "libreta": {
+          "contractId": "CC473Y74Z25E4DF3J7SSTK7IVSJC5NR42ZQIWMH4YBIEZJ6P4UOXLPJX",
+          "wasmHash": "87eafee3c5f9ac2869831fe6321ea43948433c115eb7357d4aafc269c2bf35c0",
+          "deployedAt": "2026-12-01T19:59:36.745Z",
+          "sourcePath": "./contracts/libreta",
+          "wasmPath": "./target/wasm32v1-none/release/libreta.wasm",
+          "dependencies": [
+            "tbtc",
+            "fusd",
+            "credit_pool",
+            "margin_guard"
+          ],
+          "resolvedDeployArgs": {
+            "collateral_token": "CCPCLPK72NZ6ED2B24OOPEJCXY2LZDB4EVV65N2EXNRXRHAPN2QXFQAY",
+            "stable_token": "CB4ZQSXN3VU6F2HBIYSGKHR5IMYAQLNT2ZRJYUBI4C5HUBFFKKMMTGEE",
+            "pool": "CBRS675CIENE4PPYNI7QJMVAAMALBLUUFLRFCMFXZRY35YHTKVQSZFEU",
+            "guard": "CBHGX5J32C4HUFJTCJ2Z4CWSQL5UEVZ7IAFJ2FTQS73RARHXLRTAPOWR",
+            "fee_bps": 50
+          },
+          "metadata": {
+            "rustcVersion": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+            "caatingaVersion": "3.14.0",
+            "network": "testnet",
+            "timestamp": "2026-12-01T19:59:36.744Z",
+            "checksum": "87eafee3c5f9ac2869831fe6321ea43948433c115eb7357d4aafc269c2bf35c0"
+          }
+        }
+      },
+      "dependencyGraph": {
+        "tbtc": [],
+        "fusd": [],
+        "price_oracle": [],
+        "margin_guard": [
+          "price_oracle"
+        ],
+        "credit_pool": [
+          "fusd"
+        ],
+        "libreta": [
+          "tbtc",
+          "fusd",
+          "credit_pool",
+          "margin_guard"
+        ]
+      }
+    }
+  },
+  "version": 2
+}

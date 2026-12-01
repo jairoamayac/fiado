@@ -1,0 +1,10 @@
+✔ Project: fiado
+ℹ Network: testnet (flag)
+ℹ CONTRACT      CONTRACT ID  WASM HASH  DEPLOYED  BINDINGS  DEPS
+ℹ ────────────  ───────────  ─────────  ────────  ────────  ─────────────────────────────────────
+ℹ tbtc          CCPCL…FQAY   69e07c5f   ✓         unknown   —
+ℹ fusd          CB4ZQ…TGEE   69e07c5f   ✓         unknown   —
+ℹ price_oracle  CA6KU…7D62   3a38d42f   ✓         unknown   —
+ℹ margin_guard  CBHGX…POWR   3da6374e   ✓         unknown   price_oracle
+ℹ credit_pool   CBRS6…ZFEU   7b69865f   ✓         unknown   fusd
+ℹ libreta       CC473…LPJX   87eafee3   ✓         unknown   tbtc, fusd, credit_pool, margin_guard
