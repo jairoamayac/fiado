@@ -77,8 +77,11 @@ por pago, con mandato on-chain.
 
 ## App web (`web/`)
 
+**En vivo:** https://fiado.jairoamayac.workers.dev (Cloudflare Workers, testnet)
+
 ```bash
-npm run web          # http://localhost:5174
+npm run web                      # http://localhost:5174
+npm --prefix web run deploy      # build + wrangler deploy
 ```
 
 App móvil (PWA) en **TypeScript + React + Tailwind v4 + shadcn/ui**, en **español, portugués e inglés**.
