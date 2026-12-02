@@ -6,10 +6,11 @@ import { useFiado } from "@/lib/fiado";
 import { useWallet } from "@/lib/wallet";
 import { IDS, fmt, toUnits, v } from "@/lib/stellar";
 import { ClayCoin, ClayLibreta, ClayShield, ClayDollar, IconPay, IconCollect, IconBitcoin, IconDollar, IconDownload, IconGuard, IconCheck } from "@/brand/icons";
+import { GuidedDemo } from "./Demo";
 import { Card, Screen, MarginRing, MarginPill, Libreta, Sheet, Field, Chips } from "./kit";
 import type { Tab } from "./App";
 
-const money = (n: number, l: string) => n.toLocaleString(locale(l as "es"), { style: "currency", currency: "USD", maximumFractionDigits: 2 });
+const money = (n: number, l: string) => "$" + n.toLocaleString(locale(l as "es"), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function Home({ go }: { go: (t: Tab) => void }) {
   const { t, lang } = useI18n();
@@ -18,6 +19,10 @@ export function Home({ go }: { go: (t: Tab) => void }) {
   const { s, M, hp } = f;
   const [sheet, setSheet] = useState<null | "backing" | "repay" | "mandate">(null);
   const hasPos = !!s.pos && s.pos.collateral > 0n;
+  const paid = (s.statement?.length ?? 0) > 0;
+  const [seen, setSeen] = useState(() => localStorage.getItem("fiado.receiptSeen") === w.address);
+  const dismiss = () => { localStorage.setItem("fiado.receiptSeen", w.address ?? ""); setSeen(true); };
+  const showDemo = !!w.address && (!paid || (w.kind === "demo" && !seen));
 
   return (
     <Screen>
@@ -28,6 +33,14 @@ export function Home({ go }: { go: (t: Tab) => void }) {
         <MarginPill hp={hp} />
       </div>
 
+      {/* Guided demo until the first payment; then a one-time receipt for demo wallets */}
+      {showDemo && (
+        <div className="relative">
+          <GuidedDemo />
+          {paid && <button onClick={dismiss} className="absolute right-3 top-3 size-8 rounded-full bg-card/80 text-ink-soft">✕</button>}
+        </div>
+      )}
+
       {/* Hero: how much you can pay */}
       <div className="relative overflow-hidden rounded-[28px] p-5 text-hero-ink shadow-[var(--shadow-hero)]"
         style={{ background: "linear-gradient(145deg, var(--hero-from), var(--hero-to))" }}>
@@ -36,10 +49,10 @@ export function Home({ go }: { go: (t: Tab) => void }) {
           <div className="min-w-0">
             <p className="text-[14px] font-medium opacity-80">{t("available")}</p>
             {f.loading ? <Skeleton className="h-12 w-40 bg-black/10 mt-1" /> : (
-              <p className="num text-[46px] leading-[1.05] mt-1">{money(f.room, lang)}</p>
+              <p className={`num leading-[1.05] mt-1 ${f.room >= 1000 ? "text-[32px]" : "text-[40px]"}`}>{money(f.room, lang)}</p>
             )}
           </div>
-          <MarginRing hp={hp} size={128} onDark hasBacking={hasPos} />
+          <div className="shrink-0 -mr-1"><MarginRing hp={hp} size={112} onDark hasBacking={hasPos} /></div>
         </div>
         <div className="relative mt-4 grid grid-cols-2 gap-2">
           <div className="rounded-2xl bg-white/25 backdrop-blur px-3 py-2.5">
@@ -68,30 +81,6 @@ export function Home({ go }: { go: (t: Tab) => void }) {
           </button>
         ))}
       </div>
-
-      {/* Onboarding steps when the libreta is empty */}
-      {!hasPos && (
-        <Card tone="butter" className="space-y-3">
-          <div className="flex items-center gap-3">
-            <ClayLibreta size={64} />
-            <h2 className="text-[19px] font-semibold tracking-tight">{t("steps_title")}</h2>
-          </div>
-          {([
-            ["step1", () => f.act(t("get_tbtc"), IDS.tbtc, "faucet", [v.addr(w.address!)], "token"), (s.btcBal ?? 0n) > 0n],
-            ["step2", () => setSheet("backing"), hasPos],
-            ["step3", () => setSheet("mandate"), !!s.mandate],
-          ] as const).map(([k, run, ok], i) => (
-            <button key={k} onClick={run} disabled={f.busy || !w.address}
-              className="w-full flex items-center gap-3 rounded-2xl bg-card/80 px-3 py-3 text-left active:scale-[.99] transition">
-              <span className={`size-8 rounded-full flex items-center justify-center font-mono text-sm ${ok ? "bg-dolar text-white" : "bg-ink text-paper"}`}>
-                {ok ? <IconCheck size={16} /> : i + 1}
-              </span>
-              <span className="font-semibold flex-1">{t(k)}</span>
-              <span className="text-ink-soft">›</span>
-            </button>
-          ))}
-        </Card>
-      )}
 
       {/* Mandate + guard summary */}
       <div className="grid grid-cols-2 gap-3">

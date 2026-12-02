@@ -79,6 +79,18 @@ por pago, con mandato on-chain.
 
 **En vivo:** https://fiado.jairoamayac.workers.dev (Cloudflare Workers, testnet)
 
+**Demo en 1 minuto, sin registro:** "Probar la demo" crea una wallet de prueba en tu navegador (llave local, fondeada con Friendbot). Luego 3 botones:
+1. pedir 0,01 tBTC;
+2. dejarlo de respaldo con topes de $50 por pago y $100 al día;
+3. pagar $25 al Café Demo.
+
+Al final ves el recibo y una animación de las llamadas entre contratos: libreta → guardián → oráculo → pool → tienda.
+
+**Relayer de precio (Worker con cron):** https://fiado-relayer.jairoamayac.workers.dev
+- Cada 5 minutos copia BTC/USD de Reflector al oráculo de Fiado.
+- Firma con una llave dedicada (`fiado-relayer`) que solo puede llamar a `set_price`, autorizada con `price_oracle.set_relayer`.
+- `GET /` devuelve la frescura del precio y `POST /sync` fuerza una sincronización.
+
 ```bash
 npm run web                      # http://localhost:5174
 npm --prefix web run deploy      # build + wrangler deploy

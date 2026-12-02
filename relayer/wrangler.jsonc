@@ -1,0 +1,15 @@
+{
+  // Fiado price relayer: every 5 minutes copies BTC/USD from Reflector (SEP-40) into Fiado's oracle.
+  // Signs with a dedicated key that can ONLY call price_oracle.set_price (set via set_relayer).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fiado-relayer",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "vars": {
+    "RPC_URL": "https://soroban-testnet.stellar.org",
+    "REFLECTOR": "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63"
+  }
+  // secret: RELAYER_SECRET  (wrangler secret put RELAYER_SECRET)
+}

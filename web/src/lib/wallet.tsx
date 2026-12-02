@@ -12,7 +12,7 @@ const hexToB64 = (h: string) =>
 
 export type Wallet = {
   address: string | null;
-  kind?: "privy" | "wallet";
+  kind?: "privy" | "wallet" | "demo";
   label?: string;
   sign?: Signer;
   disconnect?: () => Promise<void> | void;
@@ -20,6 +20,7 @@ export type Wallet = {
   ready: boolean;
   loginPrivy: () => void;
   connectKit: () => Promise<void>;
+  startDemo: () => void;
 };
 
 const Ctx = createContext<Wallet>(null!);
@@ -38,6 +39,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const { signRawHash } = useSignRawHash();
   const [kitAddr, setKitAddr] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  // Demo wallet: a throwaway testnet key that lives in this browser only. No sign-up, no extension.
+  const [demoSecret, setDemoSecret] = useState<string | null>(() => localStorage.getItem("fiado.demo"));
 
   const privyStellar = (user?.linkedAccounts as LinkedWallet[] | undefined)
     ?.find((a) => a.type === "wallet" && a.chainType === "stellar")?.address;
@@ -49,7 +52,15 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     }
   }, [ready, authenticated, privyStellar]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const value = useMemo<Omit<Wallet, "ready" | "loginPrivy" | "connectKit">>(() => {
+  const value = useMemo<Omit<Wallet, "ready" | "loginPrivy" | "connectKit" | "startDemo">>(() => {
+    if (demoSecret) {
+      const kp = S.Keypair.fromSecret(demoSecret);
+      return {
+        address: kp.publicKey(), kind: "demo", label: "Demo",
+        sign: async (tx) => { tx.sign(kp); return tx; },
+        disconnect: () => { localStorage.removeItem("fiado.demo"); setDemoSecret(null); },
+      };
+    }
     if (kitAddr) {
       return {
         address: kitAddr, kind: "wallet", label: "Wallet",
@@ -72,12 +83,18 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       };
     }
     return { address: null, creating: authenticated && !privyStellar };
-  }, [kitAddr, authenticated, privyStellar, user]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [demoSecret, kitAddr, authenticated, privyStellar, user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const connectKit = async () => {
     const { address } = await StellarWalletsKit.authModal();
     setKitAddr(address);
   };
 
-  return <Ctx.Provider value={{ ...value, ready, loginPrivy: login, connectKit }}>{children}</Ctx.Provider>;
+  const startDemo = () => {
+    const secret = S.Keypair.random().secret();
+    localStorage.setItem("fiado.demo", secret);
+    setDemoSecret(secret);
+  };
+
+  return <Ctx.Provider value={{ ...value, ready, loginPrivy: login, connectKit, startDemo }}>{children}</Ctx.Provider>;
 }

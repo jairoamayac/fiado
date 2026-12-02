@@ -6,11 +6,13 @@ import { useWallet } from "@/lib/wallet";
 import { useFiado } from "@/lib/fiado";
 import { MARKETS, type MarketId } from "@/lib/stellar";
 import { Wordmark } from "@/brand/Logo";
-import { ClayCoin, ClayDollar, ClayLibreta, IconHome, IconPay, IconCollect, IconSave, IconMore, IconMail, IconWallet } from "@/brand/icons";
+import { IconArrow, IconHome, IconPay, IconCollect, IconSave, IconMore, IconMail, IconWallet } from "@/brand/icons";
 import { cn } from "@/lib/utils";
 import { Home } from "./Home";
 import { Pay, Collect, Save } from "./Money";
 import { More } from "./More";
+import { Story, SafetyRow, InsideFlow, useCopy } from "./Demo";
+import { Sheet } from "./kit";
 
 export type Tab = "home" | "pay" | "collect" | "save" | "more";
 const q = new URLSearchParams(location.search);
@@ -56,9 +58,13 @@ function Phone({ children }: { children: ReactNode }) {
 function TopBar() {
   const { t } = useI18n();
   const { mk, setMk } = useFiado();
+  const c = useCopy();
+  const [how, setHow] = useState(false);
   return (
     <header className="shrink-0 flex items-center justify-between px-5 pt-[max(env(safe-area-inset-top),14px)] sm:pt-10 pb-2">
       <Wordmark />
+      <div className="flex items-center gap-2">
+      <button onClick={() => setHow(true)} aria-label="?" className="size-9 rounded-full bg-card shadow-[var(--shadow-soft)] font-bold text-ink-soft">?</button>
       <div className="flex rounded-full bg-card shadow-[var(--shadow-soft)] p-1" aria-label={t("market")}>
         {(Object.keys(MARKETS) as MarketId[]).map((k) => (
           <button key={k} onClick={() => setMk(k)}
@@ -67,6 +73,12 @@ function TopBar() {
           </button>
         ))}
       </div>
+      </div>
+      <Sheet open={how} onOpenChange={setHow} title={c.how}>
+        <Story compact />
+        <SafetyRow />
+        <InsideFlow />
+      </Sheet>
     </header>
   );
 }
@@ -96,6 +108,7 @@ function BottomNav({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
 function Onboarding({ onGuest }: { onGuest: () => void }) {
   const { t, lang, setLang } = useI18n();
   const w = useWallet();
+  const c = useCopy();
   return (
     <div className="relative flex-1 flex flex-col overflow-hidden" style={{ background: "linear-gradient(170deg, var(--hero-from) 0%, var(--hero-to) 62%, var(--sats-edge) 100%)" }}>
       <div className="flex items-center justify-between px-6 pt-[max(env(safe-area-inset-top),18px)] sm:pt-11">
@@ -108,25 +121,23 @@ function Onboarding({ onGuest }: { onGuest: () => void }) {
         </div>
       </div>
 
-      {/* Hero: the libreta floating with a bitcoin and a dollar */}
-      <div className="relative flex-1 min-h-[260px]">
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 size-64 rounded-full bg-white/30 blur-3xl" />
-        <div className="absolute left-1/2 top-[52%] -translate-x-1/2 -translate-y-1/2 float"><ClayLibreta size={190} /></div>
-        <div className="absolute left-[12%] top-[16%] float" style={{ animationDelay: "-1.5s", ["--r" as string]: "-12deg" }}><ClayCoin size={92} /></div>
-        <div className="absolute right-[10%] bottom-[10%] float" style={{ animationDelay: "-3s", ["--r" as string]: "10deg" }}><ClayDollar size={84} /></div>
+      {/* The story, in 3 slides */}
+      <div className="relative flex-1 flex flex-col justify-center px-6 text-hero-ink">
+        <div className="absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 size-64 rounded-full bg-white/30 blur-3xl" />
+        <div className="relative"><Story /></div>
       </div>
 
-      <div className="relative rounded-t-[34px] bg-paper px-6 pt-7 pb-[max(env(safe-area-inset-bottom),24px)] space-y-4 shadow-[0_-10px_30px_rgba(42,22,0,.15)]">
-        <span className="inline-flex h-7 items-center rounded-full bg-sats-tint px-3 font-mono text-[11px] font-semibold text-sats-edge">{t("testnet_note")}</span>
-        <h1 className="text-[32px] font-semibold leading-[1.05] tracking-[-0.04em] whitespace-pre-line">{t("onboard_title")}</h1>
-        <p className="text-ink-soft text-[15px] leading-snug">{t("onboard_body")}</p>
-        <Button size="lg" className="w-full" disabled={!w.ready || w.creating} onClick={w.loginPrivy}>
-          <IconMail />{w.creating ? t("creating_wallet") : t("login_email")}
+      <div className="relative rounded-t-[34px] bg-paper px-6 pt-6 pb-[max(env(safe-area-inset-bottom),24px)] space-y-3 shadow-[0_-10px_30px_rgba(42,22,0,.15)]">
+        <SafetyRow />
+        <Button size="lg" className="w-full !h-16 flex-col !gap-0" onClick={w.startDemo}>
+          <span className="flex items-center gap-2">{c.start_demo} <IconArrow /></span>
+          <span className="text-[12px] font-medium opacity-70">{c.start_demo_sub} · {t("testnet_note")}</span>
         </Button>
         <div className="grid grid-cols-2 gap-2">
-          <Button variant="outline" onClick={() => w.connectKit().catch(() => {})}><IconWallet />{t("login_wallet")}</Button>
-          <Button variant="ghost" onClick={onGuest}>{t("explore")} →</Button>
+          <Button variant="outline" size="sm" disabled={!w.ready || w.creating} onClick={w.loginPrivy}><IconMail size={16} />{w.creating ? t("creating_wallet") : "Email / Google"}</Button>
+          <Button variant="outline" size="sm" onClick={() => w.connectKit().catch(() => {})}><IconWallet size={16} />{t("login_wallet")}</Button>
         </div>
+        <button onClick={onGuest} className="w-full text-center text-[13px] text-ink-soft">{t("explore")} →</button>
       </div>
     </div>
   );
