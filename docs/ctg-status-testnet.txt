@@ -1,10 +1,77 @@
 ✔ Project: fiado
+
 ℹ Network: testnet (flag)
-ℹ CONTRACT      CONTRACT ID  WASM HASH  DEPLOYED  BINDINGS  DEPS
-ℹ ────────────  ───────────  ─────────  ────────  ────────  ─────────────────────────────────────
-ℹ tbtc          CCPCL…FQAY   69e07c5f   ✓         unknown   —
-ℹ fusd          CB4ZQ…TGEE   69e07c5f   ✓         unknown   —
-ℹ price_oracle  CA6KU…7D62   3a38d42f   ✓         unknown   —
-ℹ margin_guard  CBHGX…POWR   3da6374e   ✓         unknown   price_oracle
-ℹ credit_pool   CBRS6…ZFEU   7b69865f   ✓         unknown   fusd
-ℹ libreta       CC473…LPJX   87eafee3   ✓         unknown   tbtc, fusd, credit_pool, margin_guard
+ℹ CONTRACT          CONTRACT ID  WASM HASH  DEPLOYED  BINDINGS  DEPS
+ℹ ────────────────  ───────────  ─────────  ────────  ────────  ─────────────────────────────────────
+ℹ tbtc              CAELI…O6UY   69e07c5f   ✓         unknown   —
+ℹ fusd              CDMFS…TIDC   69e07c5f   ✓         unknown   —
+ℹ price_oracle      CBLF6…EW7K   3a38d42f   ✓         unknown   —
+ℹ margin_guard      CC6RR…P7SY   3da6374e   ✓         unknown   price_oracle
+ℹ credit_pool       CC6E4…BOAH   d64d94a9   ✓         unknown   fusd
+ℹ libreta           CAXLP…CO3L   87eafee3   ✓         unknown   tbtc, fusd, credit_pool, margin_guard
+ℹ credit_pool_usdc  CCZUS…HC52   d64d94a9   ✓         unknown   —
+ℹ libreta_usdc      CAT6U…H54I   87eafee3   ✓         unknown   tbtc, credit_pool_usdc, margin_guard
+⚠ Bindings unknown for tbtc (frontend bindings are not configured)
+⚠   Add a frontend section to caatinga.config.ts:
+⚠ 
+⚠     frontend: {
+⚠       bindingsOutput: "./src/contracts/generated"
+⚠     }
+⚠ 
+⚠   Bindings are written to that directory, one subdirectory per contract.
+⚠ Bindings unknown for fusd (frontend bindings are not configured)
+⚠   Add a frontend section to caatinga.config.ts:
+⚠ 
+⚠     frontend: {
+⚠       bindingsOutput: "./src/contracts/generated"
+⚠     }
+⚠ 
+⚠   Bindings are written to that directory, one subdirectory per contract.
+⚠ Bindings unknown for price_oracle (frontend bindings are not configured)
+⚠   Add a frontend section to caatinga.config.ts:
+⚠ 
+⚠     frontend: {
+⚠       bindingsOutput: "./src/contracts/generated"
+⚠     }
+⚠ 
+⚠   Bindings are written to that directory, one subdirectory per contract.
+⚠ Bindings unknown for margin_guard (frontend bindings are not configured)
+⚠   Add a frontend section to caatinga.config.ts:
+⚠ 
+⚠     frontend: {
+⚠       bindingsOutput: "./src/contracts/generated"
+⚠     }
+⚠ 
+⚠   Bindings are written to that directory, one subdirectory per contract.
+⚠ Bindings unknown for credit_pool (frontend bindings are not configured)
+⚠   Add a frontend section to caatinga.config.ts:
+⚠ 
+⚠     frontend: {
+⚠       bindingsOutput: "./src/contracts/generated"
+⚠     }
+⚠ 
+⚠   Bindings are written to that directory, one subdirectory per contract.
+⚠ Bindings unknown for libreta (frontend bindings are not configured)
+⚠   Add a frontend section to caatinga.config.ts:
+⚠ 
+⚠     frontend: {
+⚠       bindingsOutput: "./src/contracts/generated"
+⚠     }
+⚠ 
+⚠   Bindings are written to that directory, one subdirectory per contract.
+⚠ Bindings unknown for credit_pool_usdc (frontend bindings are not configured)
+⚠   Add a frontend section to caatinga.config.ts:
+⚠ 
+⚠     frontend: {
+⚠       bindingsOutput: "./src/contracts/generated"
+⚠     }
+⚠ 
+⚠   Bindings are written to that directory, one subdirectory per contract.
+⚠ Bindings unknown for libreta_usdc (frontend bindings are not configured)
+⚠   Add a frontend section to caatinga.config.ts:
+⚠ 
+⚠     frontend: {
+⚠       bindingsOutput: "./src/contracts/generated"
+⚠     }
+⚠ 
+⚠   Bindings are written to that directory, one subdirectory per contract.

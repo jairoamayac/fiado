@@ -58,7 +58,12 @@ impl CreditPool {
     pub fn set_borrower(env: Env, borrower: Address) {
         let admin: Address = env.storage().instance().get(&Key::Admin).unwrap();
         admin.require_auth();
-        if env.storage().instance().has(&Key::Borrower) {
+        // Write-once, but idempotent: re-running `ctg wire` with the same libreta is a no-op,
+        // while pointing the pool at a different borrower still fails.
+        if let Some(current) = env.storage().instance().get::<_, Address>(&Key::Borrower) {
+            if current == borrower {
+                return;
+            }
             panic_with_error!(&env, PoolError::BorrowerAlreadySet);
         }
         env.storage().instance().set(&Key::Borrower, &borrower);
@@ -164,7 +169,11 @@ mod test {
         test_token::TestTokenClient::new(&env, &t).mint(&admin, &1_000);
         pool.deposit(&admin, &1_000);
         pool.set_borrower(&libreta);
+        // Idempotent: wiring again with the same libreta succeeds (so `ctg wire` can be re-run)...
+        pool.set_borrower(&libreta);
+        // ...but redirecting the pool to anyone else is refused.
         assert!(pool.try_set_borrower(&thief).is_err());
+        assert_eq!(pool.borrower(), Some(libreta.clone()));
 
         // Real auth check (no mocks): a signature from `thief` does not satisfy `libreta`.
         env.set_auths(&[]);
