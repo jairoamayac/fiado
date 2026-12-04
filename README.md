@@ -14,7 +14,7 @@ Envío para el bounty *Multi-Contract & Composable DeFi* de Caatinga (GrantFox).
 
 | Contrato | Rol |
 |---|---|
-| `test_token` ×2 | Mismo WASM desplegado dos veces por Caatinga: **tBTC** (colateral, faucet 0,01) y **fUSD** (dólar que se presta, faucet 1.000) |
+| `test_token` ×2 | Mismo WASM desplegado dos veces por Caatinga: **tBTC** (colateral, faucet 0,01) y **fUSD** (dólar que se presta, faucet 1.000). **Ambos los emite Fiado**: son tokens de prueba sin respaldo |
 | `price_oracle` | Precio BTC/USD con marca de tiempo; un solo relayer |
 | `margin_guard` | Lee el oráculo; sí/no a nueva deuda (150 %), liquidable bajo 120 % |
 | `credit_pool` | Fondo de ahorradores; presta solo a la libreta cableada; la comisión sube el valor de las shares |
@@ -102,7 +102,7 @@ App móvil (PWA) en **TypeScript + React + Tailwind v4 + shadcn/ui**, en **espa�
 - **Cuatro temas**: Cuaderno, Noche, Sats y Menta.
 - **Entrar con email o Google (Privy)**: crea una wallet Stellar embebida, sin extensión, y firma el hash de la transacción con ed25519 (`useSignRawHash`). Friendbot fondea la cuenta sola.
 - **O con tu wallet**, vía Stellar Wallets Kit: Freighter, xBull, Albedo, Lobstr, Hana, Rabet, Ledger…
-- **Dos mercados con el mismo código**: fUSD de demo y **USDC real de Circle** (testnet).
+- **Dos mercados con el mismo código**: **fUSD**, un dólar de prueba que emitimos nosotros (sin respaldo, para que la demo siempre tenga liquidez), y **USDC**, que **no es nuestro**: es el contrato oficial de Circle en testnet. En producción solo quedaría USDC.
 - **Inicio**:
   - cuánto puedes pagar, con un anillo de margen y marcas en 120 % y 150 %;
   - acciones rápidas;

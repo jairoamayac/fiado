@@ -56,12 +56,16 @@ function Phone({ children }: { children: ReactNode }) {
 }
 
 function TopBar() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { mk, setMk } = useFiado();
   const c = useCopy();
+  const NOTE = {
+    fusd: { es: "fUSD: dólar de prueba creado por Fiado. Sin respaldo, solo para la demo.", pt: "fUSD: dólar de teste criado pelo Fiado. Sem lastro, só para a demo.", en: "fUSD: test dollar minted by Fiado. Unbacked, demo only." },
+    usdc: { es: "USDC: emitido por Circle, no por nosotros (versión testnet).", pt: "USDC: emitido pela Circle, não por nós (versão testnet).", en: "USDC: issued by Circle, not by us (testnet version)." },
+  } as const;
   const [how, setHow] = useState(false);
   return (
-    <header className="shrink-0 flex items-center justify-between px-5 pt-[max(env(safe-area-inset-top),14px)] sm:pt-10 pb-2">
+    <header className="shrink-0 flex flex-wrap items-center justify-between px-5 pt-[max(env(safe-area-inset-top),14px)] sm:pt-10 pb-2">
       <Wordmark />
       <div className="flex items-center gap-2">
       <button onClick={() => setHow(true)} aria-label="?" className="size-9 rounded-full bg-card shadow-[var(--shadow-soft)] font-bold text-ink-soft">?</button>
@@ -74,6 +78,10 @@ function TopBar() {
         ))}
       </div>
       </div>
+      <p className="basis-full mt-2 text-[12px] text-ink-soft">
+        <span className={cn("inline-block mr-1.5 px-1.5 rounded font-bold text-[10px] align-middle", mk === "fusd" ? "bg-sats-tint text-sats-edge" : "bg-dolar-tint text-ink")}>{mk === "fusd" ? (lang === "en" ? "OURS" : lang === "pt" ? "NOSSO" : "NUESTRO") : (lang === "en" ? "EXTERNAL" : "EXTERNO")}</span>
+        {NOTE[mk][lang as "es" | "pt" | "en"] ?? NOTE[mk].es}
+      </p>
       <Sheet open={how} onOpenChange={setHow} title={c.how}>
         <Story compact />
         <SafetyRow />
