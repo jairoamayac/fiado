@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { useI18n, LANGS } from "@/lib/i18n";
 import { useWallet } from "@/lib/wallet";
 import { useFiado } from "@/lib/fiado";
-import { MARKETS, type MarketId } from "@/lib/stellar";
+import { MARKETS, SHOWN } from "@/lib/stellar";
 import { Wordmark } from "@/brand/Logo";
 import { IconArrow, IconHome, IconPay, IconCollect, IconSave, IconMore, IconMail, IconWallet } from "@/brand/icons";
 import { cn } from "@/lib/utils";
@@ -62,6 +62,7 @@ function TopBar() {
   const NOTE = {
     fusd: { es: "fUSD: dólar de prueba creado por Fiado. Sin respaldo, solo para la demo.", pt: "fUSD: dólar de teste criado pelo Fiado. Sem lastro, só para a demo.", en: "fUSD: test dollar minted by Fiado. Unbacked, demo only." },
     usdc: { es: "USDC: emitido por Circle, no por nosotros (versión testnet).", pt: "USDC: emitido pela Circle, não por nós (versão testnet).", en: "USDC: issued by Circle, not by us (testnet version)." },
+    blend: { es: "USDC de testnet de Blend, no nuestro. Lo que el fondo no presta rinde en Blend.", pt: "USDC de testnet da Blend, não nosso. O que o fundo não empresta rende na Blend.", en: "Blend's testnet USDC, not ours. What the pool doesn't lend earns in Blend." },
   } as const;
   const [how, setHow] = useState(false);
   return (
@@ -70,7 +71,7 @@ function TopBar() {
       <div className="flex items-center gap-2">
       <button onClick={() => setHow(true)} aria-label="?" className="size-9 rounded-full bg-card shadow-[var(--shadow-soft)] font-bold text-ink-soft">?</button>
       <div className="flex rounded-full bg-card shadow-[var(--shadow-soft)] p-1" aria-label={t("market")}>
-        {(Object.keys(MARKETS) as MarketId[]).map((k) => (
+        {SHOWN.map((k) => (
           <button key={k} onClick={() => setMk(k)}
             className={cn("h-7 px-3 rounded-full text-[12px] font-bold font-mono transition-colors", k === mk ? "bg-ink text-paper" : "text-ink-soft")}>
             {MARKETS[k].symbol}

@@ -14,3 +14,4 @@ soroban-sdk = { workspace = true }
 [dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }
 test_token = { path = "../test_token" }
+yield_feed = { path = "../yield_feed" }

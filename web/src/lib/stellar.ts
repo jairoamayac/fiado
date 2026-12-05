@@ -9,18 +9,26 @@ export const server = new S.rpc.Server("https://soroban-testnet.stellar.org");
 const C = artifacts.networks.testnet.contracts as Record<string, { contractId: string }>;
 const id = (n: string) => C[n].contractId;
 export const CIRCLE_USDC = "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
+// Blend v2 testnet pool + the USDC it lends (blend-capital/blend-utils testnet.contracts.json).
+export const BLEND_POOL = "CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF";
+export const BLEND_USDC = "CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU";
 export const REFLECTOR = "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63";
 export const IDS = {
   tbtc: id("tbtc"),
   oracle: id("price_oracle"),
   guard: id("margin_guard"),
+  feed: id("yield_feed"),
 };
-export type MarketId = "fusd" | "usdc";
+export type MarketId = "fusd" | "usdc" | "blend";
 export type Market = { label: string; symbol: string; stable: string; pool: string; libreta: string; faucet: boolean };
 export const MARKETS: Record<MarketId, Market> = {
   fusd: { label: "fUSD", symbol: "fUSD", stable: id("fusd"), pool: id("credit_pool"), libreta: id("libreta"), faucet: true },
+  blend: { label: "USDC · Blend", symbol: "USDC", stable: BLEND_USDC, pool: id("credit_pool_blend"), libreta: id("libreta_blend"), faucet: false },
   usdc: { label: "USDC · Circle", symbol: "USDC", stable: CIRCLE_USDC, pool: id("credit_pool_usdc"), libreta: id("libreta_usdc"), faucet: false },
 };
+
+/** Markets shown in the switch. Circle's USDC market stays deployed (same code) but its pool is unfunded. */
+export const SHOWN: MarketId[] = ["fusd", "blend"];
 
 const READER = "GAI5EMWHRORZSZTKQKPFPEBDEMEI2S546SYCWCQTCH4MKK2SWYDVGYCR"; // only used to simulate reads
 

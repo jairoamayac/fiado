@@ -6,6 +6,7 @@ members = [
   "contracts/margin_guard",
   "contracts/credit_pool",
   "contracts/libreta",
+  "contracts/yield_feed",
 ]
 
 [workspace.dependencies]

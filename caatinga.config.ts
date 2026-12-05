@@ -5,6 +5,12 @@ import { defineConfig } from "@caatinga/core";
 const ADMIN = "fiado-admin";
 // Circle testnet USDC (SAC). Get some at https://faucet.circle.com (Stellar testnet).
 const CIRCLE_USDC = "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
+// Blend v2 testnet (github.com/blend-capital/blend-utils, testnet.contracts.json): "TestnetV2" pool
+// and the USDC it lends. On mainnet Blend's USDC is Circle's.
+const BLEND_POOL = "CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF";
+const BLEND_USDC = "CAQCFVLOBK5GIULPNZRGATJJMIZL5BSP7X5YJVMGCPTUEPFM4AVSRCJU";
+// Dedicated key the Cloudflare relayer Worker signs with (prices + Etherfuse yields only).
+const RELAYER = "GATVCFPJ3RONDDXIALHQOTVXC4CZGB3W57JOJEEG3CHM7AHA527SQIUR";
 const wasm = (name: string) => `./target/wasm32v1-none/release/${name}.wasm`;
 
 export default defineConfig({
@@ -26,6 +32,12 @@ export default defineConfig({
     price_oracle: {
       path: "./contracts/price_oracle",
       wasm: wasm("price_oracle"),
+      deployArgs: { admin: ADMIN, relayer: ADMIN },
+    },
+    // Etherfuse Stablebond yields (CETES, TESOURO, USTRY), pushed by the relayer Worker.
+    yield_feed: {
+      path: "./contracts/yield_feed",
+      wasm: wasm("yield_feed"),
       deployArgs: { admin: ADMIN, relayer: ADMIN },
     },
     margin_guard: {
@@ -76,19 +88,48 @@ export default defineConfig({
         fee_bps: 50,
       },
     },
+    // Third market: Blend's USDC. Idle dollars in this pool are supplied to Blend and earn interest.
+    credit_pool_blend: {
+      path: "./contracts/credit_pool",
+      wasm: wasm("credit_pool"),
+      deployArgs: { admin: ADMIN, token: BLEND_USDC },
+    },
+    libreta_blend: {
+      path: "./contracts/libreta",
+      wasm: wasm("libreta"),
+      dependsOn: ["tbtc", "credit_pool_blend", "margin_guard"],
+      deployArgs: {
+        collateral_token: "${contracts.tbtc.contractId}",
+        stable_token: BLEND_USDC,
+        pool: "${contracts.credit_pool_blend.contractId}",
+        guard: "${contracts.margin_guard.contractId}",
+        fee_bps: 50,
+      },
+    },
   },
   // Wiring that a constructor cannot do (circular: the pool must know the libreta, which needs the pool).
   postDeploy: [
     { contract: "credit_pool", method: "set_borrower", args: { borrower: "\\${contracts.libreta.contractId}" } /* escaped: Caatinga #356 */ },
     { contract: "credit_pool_usdc", method: "set_borrower", args: { borrower: "\\${contracts.libreta_usdc.contractId}" } },
+    { contract: "credit_pool_blend", method: "set_borrower", args: { borrower: "\\${contracts.libreta_blend.contractId}" } },
+    // Yield integrations: Blend (where idle dollars go) and the Etherfuse feed (benchmark).
+    { contract: "credit_pool_blend", method: "set_strategy", args: { blend_pool: "\\" + BLEND_POOL } /* escaped: Caatinga #356, literal C... ids too */ },
+    { contract: "credit_pool_blend", method: "set_feed", args: { feed: "\\${contracts.yield_feed.contractId}" } },
+    { contract: "credit_pool", method: "set_feed", args: { feed: "\\${contracts.yield_feed.contractId}" } },
+    { contract: "credit_pool_usdc", method: "set_feed", args: { feed: "\\${contracts.yield_feed.contractId}" } },
+    { contract: "yield_feed", method: "set_rate", args: { bond: "\\CETES", bps: 534 } }, // seed; the relayer keeps it current
     { contract: "price_oracle", method: "set_price", args: { price: 1000000000000 } }, // 1 BTC = 100,000 USD
     { contract: "fusd", method: "mint", args: { to: "${source.address}", amount: 50000000000 } },
     { contract: "credit_pool", method: "deposit", args: { lender: "${source.address}", amount: 50000000000 } },
+    // Hand both feeds to the relayer Worker's key (it can only publish prices and yields).
+    { contract: "price_oracle", method: "set_relayer", args: { relayer: RELAYER } },
+    { contract: "yield_feed", method: "set_relayer", args: { relayer: RELAYER } },
   ],
   postDeployRead: [
     { contract: "libreta", method: "version", expect: "1" },
     { contract: "margin_guard", method: "version", expect: "1" },
     { contract: "credit_pool", method: "outstanding", expect: "\"0\"" },
+    { contract: "credit_pool_blend", method: "strategy", expect: `"${BLEND_POOL}"` },
   ],
   networks: {
     testnet: {

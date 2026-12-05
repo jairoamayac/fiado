@@ -24,12 +24,12 @@ Envío para el bounty *Multi-Contract & Composable DeFi* de Caatinga (GrantFox).
 
 | Contrato | ID |
 |---|---|
-| tbtc | [CAELIXQIGU4PG5RZXS4PU3CBM2FE3ROSKIEJBSLPBYCDYIW7V4QNO6UY](https://stellar.expert/explorer/testnet/contract/CAELIXQIGU4PG5RZXS4PU3CBM2FE3ROSKIEJBSLPBYCDYIW7V4QNO6UY) |
-| fusd | [CDMFSNPUWHMTQLDW6E2KCTCIHNN44XW4WKJHP52U6PSLG6R2YJMHTIDC](https://stellar.expert/explorer/testnet/contract/CDMFSNPUWHMTQLDW6E2KCTCIHNN44XW4WKJHP52U6PSLG6R2YJMHTIDC) |
-| price_oracle | [CBLF6HNPIROWDRUHIK3CND7PBTDKLHQHJXFYGMXQR6K5KU6E6MQVEW7K](https://stellar.expert/explorer/testnet/contract/CBLF6HNPIROWDRUHIK3CND7PBTDKLHQHJXFYGMXQR6K5KU6E6MQVEW7K) |
-| margin_guard | [CC6RRFHMZUNXOCXB5TJAL7PU5KGGBZSVB4HBQQSXZRZURJQHKWY6P7SY](https://stellar.expert/explorer/testnet/contract/CC6RRFHMZUNXOCXB5TJAL7PU5KGGBZSVB4HBQQSXZRZURJQHKWY6P7SY) |
-| credit_pool | [CC6E4K2QHYNDH3HMKXKZKHNPKBXKAPCHCGMRN4KPY3O6GNY7JTENBOAH](https://stellar.expert/explorer/testnet/contract/CC6E4K2QHYNDH3HMKXKZKHNPKBXKAPCHCGMRN4KPY3O6GNY7JTENBOAH) |
-| libreta | [CAXLPZXQR55DERGUVTN6HXU3S743RC5EG7WDVAGJQG6C4VBSF3GKCO3L](https://stellar.expert/explorer/testnet/contract/CAXLPZXQR55DERGUVTN6HXU3S743RC5EG7WDVAGJQG6C4VBSF3GKCO3L) |
+| tbtc | [CADFVXDW3KKIODMECA2LDI6LMCS5L5D3ZG2QJW2WLSKEPKLIVCHX3MPA](https://stellar.expert/explorer/testnet/contract/CADFVXDW3KKIODMECA2LDI6LMCS5L5D3ZG2QJW2WLSKEPKLIVCHX3MPA) |
+| fusd | [CD6FWYA2JDO5ORIQAQVLABUYA7DIIQLKRWIQTM6M3GOQPBHY4G4MM2SV](https://stellar.expert/explorer/testnet/contract/CD6FWYA2JDO5ORIQAQVLABUYA7DIIQLKRWIQTM6M3GOQPBHY4G4MM2SV) |
+| price_oracle | [CB5R5EEWXNM7HOHA3LSAR7PYOFNSYW7NO47RLXBETACMVQMZ23FIRU5M](https://stellar.expert/explorer/testnet/contract/CB5R5EEWXNM7HOHA3LSAR7PYOFNSYW7NO47RLXBETACMVQMZ23FIRU5M) |
+| margin_guard | [CB2L6M7FBDL3GA2NFYMALIDQEG6BYN3OEFWDD5NFHDMPXQZ73HO6LRQZ](https://stellar.expert/explorer/testnet/contract/CB2L6M7FBDL3GA2NFYMALIDQEG6BYN3OEFWDD5NFHDMPXQZ73HO6LRQZ) |
+| credit_pool | [CBP7FWVJYWAAXARJLOQQSEMPEQWA6HGSTUAN6DGNKI27TN6ZVW7IXDTV](https://stellar.expert/explorer/testnet/contract/CBP7FWVJYWAAXARJLOQQSEMPEQWA6HGSTUAN6DGNKI27TN6ZVW7IXDTV) |
+| libreta | [CBPXO2TSFIE6VVXR2YMRMDHRVGZX5MFIUAVMHRYQZYROAWIDJDBFWXZY](https://stellar.expert/explorer/testnet/contract/CBPXO2TSFIE6VVXR2YMRMDHRVGZX5MFIUAVMHRYQZYROAWIDJDBFWXZY) |
 
 Pago real ejecutado con `scripts/demo.sh`: 0,01 tBTC de colateral → pago de 25 fUSD a una tienda
 (comisión 0,125) → margen 3.980 %. Salida de `ctg status`: [docs/ctg-status-testnet.txt](docs/ctg-status-testnet.txt).
@@ -102,6 +102,8 @@ App móvil (PWA) en **TypeScript + React + Tailwind v4 + shadcn/ui**, en **espa�
 - **Cuatro temas**: Cuaderno, Noche, Sats y Menta.
 - **Entrar con email o Google (Privy)**: crea una wallet Stellar embebida, sin extensión, y firma el hash de la transacción con ed25519 (`useSignRawHash`). Friendbot fondea la cuenta sola.
 - **O con tu wallet**, vía Stellar Wallets Kit: Freighter, xBull, Albedo, Lobstr, Hana, Rabet, Ledger…
+- **Integración con Blend (real, en testnet)**: el mercado **USDC · Blend** usa el USDC de testnet de Blend. El `credit_pool` deposita los dólares que no presta en el pool `TestnetV2` de Blend (`submit` con `request_type` 0) y los retira solo cuando un pago o un retiro los necesita (`ensure_liquid`). El préstamo de Blend se lleva la transferencia con `authorize_as_current_contract`, porque esa llamada va un nivel por debajo del pool. `total_assets` suma lo invertido: `b_tokens × b_rate`, leído de Blend.
+- **Integración con Etherfuse (tasas reales en cadena)**: el contrato `yield_feed` guarda el rendimiento actual de los Stablebonds **CETES, TESOURO y USTRY**. El Worker relayer lo copia cada hora de la API pública de Etherfuse (`api.etherfuse.com/lookup/bonds/cost`, campo `current_basis_points`). Cada pool lo lee con una llamada entre contratos (`benchmark`). En testnet no se compran bonos: es la tasa de referencia contra la que se compara Blend.
 - **Dos mercados con el mismo código**: **fUSD**, un dólar de prueba que emitimos nosotros (sin respaldo, para que la demo siempre tenga liquidez), y **USDC**, que **no es nuestro**: es el contrato oficial de Circle en testnet. En producción solo quedaría USDC.
 - **Inicio**:
   - cuánto puedes pagar, con un anillo de margen y marcas en 120 % y 150 %;
@@ -121,6 +123,9 @@ Los IDs se leen de `caatinga.artifacts.json`: tras un `ctg deploy`, la app apunt
 
 | Mercado USDC | ID |
 |---|---|
-| credit_pool_usdc | [CCZUSUDW…](https://stellar.expert/explorer/testnet/contract/CCZUSUDWS6Y2JPV2MU3QOXUARSY7W5NILBTAPFCXT72TV6QQOFMXHC52) |
-| libreta_usdc | [CAT6U7FS…](https://stellar.expert/explorer/testnet/contract/CAT6U7FSMT3PZB3SWSYS6CBJKM3P7QGIVAY2PKBYJWJOPHWQFAX4H54I) |
+| credit_pool_usdc | [CC6SL7HA…](https://stellar.expert/explorer/testnet/contract/CC6SL7HA4ZQ3QKXARLLOW3BHWOSPVXMJJZM7F64U23GQ52RNS3QFZVCE) |
+| libreta_usdc | [CCFKR6GX…](https://stellar.expert/explorer/testnet/contract/CCFKR6GXKXCVAQ36PHVSLH7RK7IR7GRPTUI45F7HEIGPK6GAG4QMKGHO) |
+| yield_feed | [CDCKGOAOG6LGIQL2LIW2K7ZC5FMFFQIR4CZNQCYOBNMSPUOOOLIGQFBR](https://stellar.expert/explorer/testnet/contract/CDCKGOAOG6LGIQL2LIW2K7ZC5FMFFQIR4CZNQCYOBNMSPUOOOLIGQFBR) |
+| credit_pool_blend | [CDWXSFLQKENEX7YF7NWQ4IIQ3NNPZA2S5Y6OHQ7A3WSR5T4BEPNAKANT](https://stellar.expert/explorer/testnet/contract/CDWXSFLQKENEX7YF7NWQ4IIQ3NNPZA2S5Y6OHQ7A3WSR5T4BEPNAKANT) |
+| libreta_blend | [CDGBRNX7B3SDLARKIVXLBAIXG24W6CG6A7L3TWOGYSJMRZIETJUHQGOL](https://stellar.expert/explorer/testnet/contract/CDGBRNX7B3SDLARKIVXLBAIXG24W6CG6A7L3TWOGYSJMRZIETJUHQGOL) |
 | Reflector BTC/USD (externo) | [CCYOZJCO…](https://stellar.expert/explorer/testnet/contract/CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63) |

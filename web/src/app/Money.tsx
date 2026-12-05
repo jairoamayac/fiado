@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n, locale } from "@/lib/i18n";
 import { useFiado } from "@/lib/fiado";
 import { useWallet } from "@/lib/wallet";
-import { fmt, short, toUnits, v, safeRead } from "@/lib/stellar";
+import { fmt, short, toUnits, v, safeRead, IDS, BLEND_POOL, BLEND_USDC } from "@/lib/stellar";
 import { ClayShop, ClayPiggy, IconCopy, IconGuard, IconArrow } from "@/brand/icons";
 import { LogoMark } from "@/brand/Logo";
 import { Card, Screen, Title, Field, Label, Chips, Stat } from "./kit";
@@ -190,6 +190,8 @@ export function Save() {
         <Card tone="lilac"><Stat label={t("your_shares")} value={fmt(s.shares, 2, L)} /></Card>
       </div>
 
+      <Yields />
+
       <Card className="space-y-3">
         <Chips value={mode} onChange={setMode} options={[{ id: "in", label: t("deposit") }, { id: "out", label: t("withdraw") }]} />
         <Field label={mode === "in" ? `${t("amount")} · ${fmt(s.usdBal, 2, L)} ${M.symbol}` : t("your_shares")} value={amt} onChange={setAmt}
@@ -206,5 +208,82 @@ export function Save() {
         {mk === "usdc" && <Label>{t("circle_hint")} <a className="text-renglon underline" href="https://faucet.circle.com" target="_blank">faucet.circle.com</a></Label>}
       </Card>
     </Screen>
+  );
+}
+
+/* ------------------------------------------------------------------ yield integrations */
+
+const YT = {
+  es: { title: "Dónde rinden los dólares", blend: "Blend · préstamos", blend_sub: "Lo que no se presta va a Blend", invested: "invertido", etf: "Etherfuse · bonos", etf_sub: "Tasas reales en cadena (referencia)", live: "En vivo en testnet", ref: "Solo tasa: en testnet no se compran bonos" },
+  pt: { title: "Onde os dólares rendem", blend: "Blend · empréstimos", blend_sub: "O que não é emprestado vai para a Blend", invested: "investido", etf: "Etherfuse · títulos", etf_sub: "Taxas reais on-chain (referência)", live: "Ao vivo na testnet", ref: "Só taxa: na testnet não se compram títulos" },
+  en: { title: "Where the dollars earn", blend: "Blend · lending", blend_sub: "What isn't lent goes to Blend", invested: "invested", etf: "Etherfuse · bonds", etf_sub: "Real rates on-chain (benchmark)", live: "Live on testnet", ref: "Rate only: no bonds are bought on testnet" },
+} as const;
+
+type Reserve = { config: { util: number; r_base: number; r_one: number; r_two: number; r_three: number }; data: { b_rate: bigint; b_supply: bigint; d_rate: bigint; d_supply: bigint; ir_mod: bigint } };
+
+/** Blend v2 supply APR from the reserve's on-chain state (Blend's own rate curve). */
+function blendSupplyApr(r: Reserve, bstop: number) {
+  const s7 = (n: number | bigint) => Number(n) / 1e7;
+  const sup = Number(r.data.b_supply) * Number(r.data.b_rate);
+  const bor = Number(r.data.d_supply) * Number(r.data.d_rate);
+  if (!sup) return 0;
+  const u = bor / sup, tgt = s7(r.config.util);
+  let rate = s7(r.config.r_base);
+  if (u <= tgt) rate += s7(r.config.r_one) * (u / tgt);
+  else if (u <= 0.95) rate += s7(r.config.r_one) + s7(r.config.r_two) * ((u - tgt) / (0.95 - tgt));
+  else rate += s7(r.config.r_one) + s7(r.config.r_two) + s7(r.config.r_three) * ((u - 0.95) / 0.05);
+  rate *= s7(r.data.ir_mod);
+  return rate * u * (1 - s7(bstop)) * 100;
+}
+
+const BONDS = ["TESOURO", "CETES", "USTRY"];
+
+function Yields() {
+  const { lang } = useI18n();
+  const { M, mk } = useFiado();
+  const y = YT[lang as keyof typeof YT] ?? YT.es;
+  const L = locale(lang);
+  const [st, setSt] = useState<{ apr: number; inv: bigint | null; bonds: { s: string; bps: number }[] } | null>(null);
+  useEffect(() => {
+    (async () => {
+      const [res, cfg, inv, ...bonds] = await Promise.all([
+        safeRead<Reserve>(BLEND_POOL, "get_reserve", [v.addr(BLEND_USDC)]),
+        safeRead<{ bstop_rate: number }>(BLEND_POOL, "get_config", []),
+        mk === "blend" ? safeRead<bigint>(M.pool, "invested", []) : Promise.resolve(null),
+        ...BONDS.map((b) => safeRead<{ bps: number }>(IDS.feed, "rate", [v.sym(b)])),
+      ]);
+      setSt({
+        apr: res && cfg ? blendSupplyApr(res, cfg.bstop_rate) : 0,
+        inv,
+        bonds: BONDS.map((s, i) => ({ s, bps: Number(bonds[i]?.bps ?? 0) })).filter((b) => b.bps),
+      });
+    })();
+  }, [mk, M.pool]);
+  const pct = (n: number) => `${n.toLocaleString(L, { maximumFractionDigits: 2 })} %`;
+  return (
+    <Card className="space-y-3">
+      <p className="font-semibold text-[17px]">{y.title}</p>
+      <div className="rounded-2xl bg-sky p-3 flex items-center gap-3">
+        <img src="/brand/blend.svg" alt="" className="size-10 rounded-xl bg-white p-1.5" />
+        <div className="flex-1 min-w-0">
+          <p className="font-semibold">{y.blend}</p>
+          <p className="text-[12px] text-ink-soft">{y.blend_sub}{st?.inv != null ? ` · $${fmt(st.inv, 2, L)} ${y.invested}` : ""}</p>
+          <p className="text-[11px] font-semibold text-dolar">● {y.live}</p>
+        </div>
+        <span className="num text-[20px]">{st ? pct(st.apr) : "…"}</span>
+      </div>
+      <div className="rounded-2xl bg-paper-2 p-3 space-y-2">
+        <div className="flex items-center gap-3">
+          <img src="/brand/etherfuse.svg" alt="" className="size-10 rounded-xl bg-white p-1.5" />
+          <div className="flex-1"><p className="font-semibold">{y.etf}</p><p className="text-[12px] text-ink-soft">{y.etf_sub}</p></div>
+        </div>
+        <div className="grid grid-cols-3 gap-2 text-center">
+          {(st?.bonds ?? []).map((b) => (
+            <div key={b.s} className="rounded-xl bg-card py-2"><p className="text-[11px] font-mono text-ink-soft">{b.s}</p><p className="num text-[16px]">{pct(b.bps / 100)}</p></div>
+          ))}
+        </div>
+        <p className="text-[11px] text-ink-soft">{y.ref}</p>
+      </div>
+    </Card>
   );
 }

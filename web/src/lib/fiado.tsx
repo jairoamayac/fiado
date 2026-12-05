@@ -39,7 +39,7 @@ export function FiadoProvider({ children }: { children: ReactNode }) {
   const w = useWallet();
   const { t } = useI18n();
   const q = new URLSearchParams(location.search);
-  const [mk, setMk] = useState<MarketId>(q.get("m") === "usdc" ? "usdc" : "fusd");
+  const [mk, setMk] = useState<MarketId>((["usdc", "blend"].includes(q.get("m") ?? "") ? q.get("m") : "fusd") as MarketId);
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem("fiado.theme") as Theme) || "cuaderno");
   const [s, setS] = useState<Snapshot>({});
   const [loading, setLoading] = useState(true);
