@@ -196,7 +196,7 @@ fn no_mandate_no_payment() {
 fn guard_refuses_payments_when_btc_falls() {
     let w = world();
     w.lib.pay(&w.user, &w.payee, &(50 * ONE), &symbol_short!("a"));
-    w.oracle.set_price(&(50_000 * ONE)); // -50 %: 0.002 BTC = 100 USD vs ~50.25 debt
+    w.oracle.override_price(&(50_000 * ONE)); // -50 %: 0.002 BTC = 100 USD vs ~50.25 debt // a real crash > 30 % goes through the admin override
     assert!(w.lib.try_pay(&w.user, &w.payee, &(20 * ONE), &symbol_short!("b")).is_err());
 }
 
@@ -231,7 +231,7 @@ fn liquidation_is_permissionless_bounded_and_pays_a_bonus() {
         w.lib.try_liquidate(&liq, &w.user, &(10 * ONE)).err().unwrap().unwrap(),
         LibretaError::NotLiquidatable.into()
     );
-    w.oracle.set_price(&(55_555 * ONE)); // BTC -44 %: 0.002 BTC ~ 111 USD -> ratio ~110 % < 120 %
+    w.oracle.override_price(&(55_555 * ONE)); // BTC -44 %: 0.002 BTC ~ 111 USD -> ratio ~110 % < 120 %
     assert_eq!(
         w.lib.try_liquidate(&liq, &w.user, &(debt / 2 + 1)).err().unwrap().unwrap(),
         LibretaError::OverCloseFactor.into()

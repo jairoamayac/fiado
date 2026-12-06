@@ -17,7 +17,16 @@ async function read(server: rpc.Server, contract: string, fn: string, args: xdr.
   return scValToNative(sim.result!.retval);
 }
 
+/** Submit one contract call and wait for it; retries twice (testnet RPC drops some sends). */
 async function invoke(server: rpc.Server, kp: Keypair, contract: string, fn: string, args: xdr.ScVal[]) {
+  let err: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try { return await invokeOnce(server, kp, contract, fn, args); } catch (e) { err = e; }
+  }
+  throw err;
+}
+
+async function invokeOnce(server: rpc.Server, kp: Keypair, contract: string, fn: string, args: xdr.ScVal[]) {
   const acct = await server.getAccount(kp.publicKey());
   let tx = new TransactionBuilder(acct, { fee: "1000000", networkPassphrase: NET })
     .addOperation(new Contract(contract).call(fn, ...args)).setTimeout(60).build();
@@ -32,7 +41,7 @@ async function invoke(server: rpc.Server, kp: Keypair, contract: string, fn: str
     if (r.status === "FAILED") throw new Error(`${fn} failed`);
     await new Promise((ok) => setTimeout(ok, 1500));
   }
-  return sent.hash;
+  throw new Error(`${fn} not confirmed`);
 }
 
 /** Copy Etherfuse's current yields (basis points) into the yield_feed contract. */

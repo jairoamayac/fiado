@@ -3,17 +3,17 @@
 ℹ Network: testnet (flag)
 ℹ CONTRACT           CONTRACT ID  WASM HASH  DEPLOYED  BINDINGS  DEPS
 ℹ ─────────────────  ───────────  ─────────  ────────  ────────  ─────────────────────────────────────
-ℹ tbtc               CADFV…3MPA   35deaa64   ✓         unknown   —
-ℹ fusd               CD6FW…M2SV   35deaa64   ✓         unknown   —
-ℹ price_oracle       CB5R5…RU5M   9b394604   ✓         unknown   —
-ℹ yield_feed         CDCKG…QFBR   9d69a730   ✓         unknown   —
-ℹ margin_guard       CB2L6…LRQZ   e6ac71d6   ✓         unknown   price_oracle
-ℹ credit_pool        CBP7F…XDTV   531d93c1   ✓         unknown   fusd
-ℹ libreta            CBPXO…WXZY   fcd01ee2   ✓         unknown   tbtc, fusd, credit_pool, margin_guard
-ℹ credit_pool_usdc   CC6SL…ZVCE   531d93c1   ✓         unknown   —
-ℹ libreta_usdc       CCFKR…KGHO   fcd01ee2   ✓         unknown   tbtc, credit_pool_usdc, margin_guard
-ℹ credit_pool_blend  CDWXS…KANT   531d93c1   ✓         unknown   —
-ℹ libreta_blend      CDGBR…QGOL   fcd01ee2   ✓         unknown   tbtc, credit_pool_blend, margin_guard
+ℹ tbtc               CAJNN…N5CX   35deaa64   ✓         unknown   —
+ℹ fusd               CAKW2…W72J   35deaa64   ✓         unknown   —
+ℹ price_oracle       CBTB5…7UAE   0a27e717   ✓         unknown   —
+ℹ yield_feed         CBZU5…PGIL   9d69a730   ✓         unknown   —
+ℹ margin_guard       CD2NH…XLNI   e6ac71d6   ✓         unknown   price_oracle
+ℹ credit_pool        CAZIT…M4TI   3cfbf351   ✓         unknown   fusd
+ℹ libreta            CBIGF…3SYR   fcd01ee2   ✓         unknown   tbtc, fusd, credit_pool, margin_guard
+ℹ credit_pool_usdc   CCWQD…7BGJ   3cfbf351   ✓         unknown   —
+ℹ libreta_usdc       CAALC…4F66   fcd01ee2   ✓         unknown   tbtc, credit_pool_usdc, margin_guard
+ℹ credit_pool_blend  CBGNC…DPN2   3cfbf351   ✓         unknown   —
+ℹ libreta_blend      CAMMF…CEHG   fcd01ee2   ✓         unknown   tbtc, credit_pool_blend, margin_guard
 ⚠ Bindings unknown for tbtc (frontend bindings are not configured)
 ⚠   Add a frontend section to caatinga.config.ts:
 ⚠ 

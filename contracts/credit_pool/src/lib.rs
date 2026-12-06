@@ -21,6 +21,8 @@ pub mod blend {
 /// Blend v2 fixed-point scale for b_rate / d_rate.
 const SCALAR_12: i128 = 1_000_000_000_000;
 const SUPPLY: u32 = 0;
+/// At most 80 % of the pool's assets may sit in Blend: the rest stays liquid for payments.
+pub const MAX_INVEST_BPS: i128 = 8_000;
 const WITHDRAW: u32 = 1;
 
 #[contracttype]
@@ -46,6 +48,7 @@ pub enum PoolError {
     BorrowerAlreadySet = 5,
     NoStrategy = 6,
     NoFeed = 7,
+    InvestCap = 8,
 }
 
 #[contract]
@@ -79,11 +82,14 @@ fn strategy(env: &Env) -> Option<blend::Client<'_>> {
 }
 
 /// Dollars currently supplied to Blend: our b-tokens times Blend's b_rate.
+/// Uses `try_` calls: if Blend is paused, frozen or upgraded away (cf. the Aug-2026 Comet
+/// incident that forced Blend v2's wind-down), a panic here would brick deposits, payments
+/// and withdrawals. Instead the position counts as 0 until Blend answers again.
 fn invested(env: &Env) -> i128 {
     let Some(b) = strategy(env) else { return 0 };
     let t: Address = env.storage().instance().get(&Key::Token).unwrap();
-    let r = b.get_reserve(&t);
-    let p = b.get_positions(&env.current_contract_address());
+    let Ok(Ok(r)) = b.try_get_reserve(&t) else { return 0 };
+    let Ok(Ok(p)) = b.try_get_positions(&env.current_contract_address()) else { return 0 };
     p.supply.get(r.config.index).unwrap_or(0) * r.data.b_rate / SCALAR_12
 }
 
@@ -233,6 +239,9 @@ impl CreditPool {
         let b = strategy(&env).unwrap_or_else(|| panic_with_error!(&env, PoolError::NoStrategy));
         if amount <= 0 || amount > tok(&env).balance(&env.current_contract_address()) {
             panic_with_error!(&env, PoolError::BadAmount);
+        }
+        if (invested(&env) + amount) * 10_000 > total_assets(&env) * MAX_INVEST_BPS {
+            panic_with_error!(&env, PoolError::InvestCap);
         }
         supply_to_blend(&env, &b, amount);
     }
@@ -392,11 +401,11 @@ mod test {
         tk.mint(&admin, &1_000);
         pool.deposit(&admin, &1_000);
         pool.set_strategy(&b);
-        pool.invest(&880);
-        assert_eq!(tk.balance(&pool.address), 120);
-        assert_eq!(tk.balance(&b), 880);
-        assert_eq!(pool.invested(), 880);
-        assert_eq!(pool.total_assets(), 1_000);
+        pool.invest(&800);
+        assert_eq!(tk.balance(&pool.address), 200);
+        assert_eq!(tk.balance(&b), 800);
+        assert_eq!(pool.invested(), 799); // b-token rounding favours Blend, as in the real pool
+        assert_eq!(pool.total_assets(), 999);
 
         // A payment bigger than the liquid cash pulls the shortfall back from Blend.
         let libreta = Address::generate(&env);
@@ -404,6 +413,7 @@ mod test {
         pool.set_borrower(&libreta);
         pool.borrow(&shop, &300, &2);
         assert_eq!(tk.balance(&shop), 300);
+        assert_eq!(pool.invested(), 699);
         assert_eq!(tk.balance(&pool.address), 0);
         assert_eq!(pool.outstanding(), 302);
 
@@ -422,6 +432,35 @@ mod test {
         env.set_auths(&[]);
         assert!(pool.try_invest(&500).is_err());
         assert!(pool.try_set_strategy(&Address::generate(&env)).is_err());
+    }
+
+    #[test]
+    fn at_most_80_percent_goes_to_blend() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let (admin, t, pool, b) = setup(&env);
+        test_token::TestTokenClient::new(&env, &t).mint(&admin, &1_000);
+        pool.deposit(&admin, &1_000);
+        pool.set_strategy(&b);
+        assert_eq!(pool.try_invest(&801).err(), Some(Ok(PoolError::InvestCap.into())));
+        pool.invest(&800);
+    }
+
+    #[test]
+    fn a_broken_blend_does_not_brick_the_pool() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let (admin, t, pool, _) = setup(&env);
+        test_token::TestTokenClient::new(&env, &t).mint(&admin, &1_000);
+        pool.deposit(&admin, &1_000);
+        // Point the strategy at something that is not a Blend pool (a frozen/removed pool).
+        pool.set_strategy(&t);
+        assert_eq!(pool.invested(), 0);
+        assert_eq!(pool.total_assets(), 1_000);
+        let libreta = Address::generate(&env);
+        pool.set_borrower(&libreta);
+        pool.borrow(&Address::generate(&env), &100, &0); // payments keep working
+        pool.withdraw(&admin, &500); // and so do withdrawals
     }
 
     #[test]

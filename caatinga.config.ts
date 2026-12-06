@@ -118,7 +118,8 @@ export default defineConfig({
     { contract: "credit_pool", method: "set_feed", args: { feed: "\\${contracts.yield_feed.contractId}" } },
     { contract: "credit_pool_usdc", method: "set_feed", args: { feed: "\\${contracts.yield_feed.contractId}" } },
     { contract: "yield_feed", method: "set_rate", args: { bond: "\\CETES", bps: 534 } }, // seed; the relayer keeps it current
-    { contract: "price_oracle", method: "set_price", args: { price: 1000000000000 } }, // 1 BTC = 100,000 USD
+    // No seed price: the oracle's circuit breaker would then refuse the relayer's first real one.
+    // Run `curl -X POST https://fiado-relayer.jairoamayac.workers.dev/sync` right after deploying.
     { contract: "fusd", method: "mint", args: { to: "${source.address}", amount: 50000000000 } },
     { contract: "credit_pool", method: "deposit", args: { lender: "${source.address}", amount: 50000000000 } },
     // Hand both feeds to the relayer Worker's key (it can only publish prices and yields).
