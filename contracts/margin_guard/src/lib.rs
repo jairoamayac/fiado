@@ -46,6 +46,15 @@ pub enum GuardError {
     BadParams = 3,
 }
 
+/// Storage rent (Raven security checklist #8): keep live state from archiving.
+/// ~1 ledger / 5 s -> 17_280 ledgers a day. Extend to 30 days whenever under 7.
+const LEDGERS_DAY: u32 = 17_280;
+const TTL_MIN: u32 = 7 * LEDGERS_DAY;
+const TTL_MAX: u32 = 30 * LEDGERS_DAY;
+fn bump(env: &Env) {
+    env.storage().instance().extend_ttl(TTL_MIN, TTL_MAX);
+}
+
 #[contract]
 pub struct MarginGuard;
 
@@ -106,6 +115,7 @@ impl MarginGuard {
 
     /// Panics unless `debt_after` keeps the position at or above the minimum margin.
     pub fn check_borrow(env: Env, collateral: i128, debt_after: i128) -> i128 {
+        bump(&env); // on every payment: params and oracle link never archive
         let price = Self::fresh_price(env.clone());
         let r = ratio_with(price, collateral, debt_after);
         if r < params(&env).min_ratio_bps {

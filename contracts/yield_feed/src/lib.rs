@@ -4,6 +4,15 @@
 //! (CETES, TESOURO, USTRY...). Consumers (the credit pools) read (bps, timestamp) by symbol.
 use soroban_sdk::{contract, contracterror, contractimpl, contracttype, panic_with_error, Address, Env, Symbol};
 
+/// Storage rent (Raven security checklist #8): keep live state from archiving.
+/// ~1 ledger / 5 s -> 17_280 ledgers a day. Extend to 30 days whenever under 7.
+const LEDGERS_DAY: u32 = 17_280;
+const TTL_MIN: u32 = 7 * LEDGERS_DAY;
+const TTL_MAX: u32 = 30 * LEDGERS_DAY;
+fn bump(env: &Env) {
+    env.storage().instance().extend_ttl(TTL_MIN, TTL_MAX);
+}
+
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Rate {
@@ -52,6 +61,8 @@ impl YieldFeed {
         }
         let r = Rate { bps, timestamp: env.ledger().timestamp() };
         env.storage().persistent().set(&Key::Rate(bond.clone()), &r);
+        env.storage().persistent().extend_ttl(&Key::Rate(bond.clone()), TTL_MIN, TTL_MAX);
+        bump(&env);
         env.events().publish((soroban_sdk::symbol_short!("rate"), bond), bps);
     }
 

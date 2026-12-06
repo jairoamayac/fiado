@@ -10,6 +10,15 @@ pub const PRICE_DECIMALS: u32 = 7;
 /// ~100x and the wrapper only compared against the previous window. BTC never moves 30 % in
 /// the relayer's 5-minute cadence, so a larger jump is treated as an attack and refused.
 pub const MAX_JUMP_BPS: i128 = 3_000;
+/// Storage rent (Raven security checklist #8): keep live state from archiving.
+/// ~1 ledger / 5 s -> 17_280 ledgers a day. Extend to 30 days whenever under 7.
+const LEDGERS_DAY: u32 = 17_280;
+const TTL_MIN: u32 = 7 * LEDGERS_DAY;
+const TTL_MAX: u32 = 30 * LEDGERS_DAY;
+fn bump(env: &Env) {
+    env.storage().instance().extend_ttl(TTL_MIN, TTL_MAX);
+}
+
 
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -79,6 +88,7 @@ impl PriceOracle {
     fn store(env: &Env, price: i128, topic: soroban_sdk::Symbol) {
         let data = PriceData { price, timestamp: env.ledger().timestamp() };
         env.storage().instance().set(&Key::Last, &data);
+        bump(env);
         env.events().publish((topic,), price);
     }
 

@@ -69,7 +69,7 @@ El brief de hackathon de Scout no encontró ningún contrato verificado de "BTC-
 | ≥ 3 contratos con llamadas reales entre ellos | 6 contratos propios en 11 instancias, más 2 externos (Reflector y Blend). Flujo de un pago: libreta → guardián → oráculo → fondo → token → tienda |
 | `caatinga.config.ts` con orden de despliegue y cableado | `dependsOn` y 17 hooks `postDeploy` |
 | `ctg wire` | Re-ejecutable (idempotente). Ver FRICTION_LOG #13 |
-| Tests de autorización entre contratos | 24 tests (`cargo test`): invoker auth, `authorize_as_current_contract` hacia Blend, solo-relayer y solo-admin |
+| Tests de autorización entre contratos | 25 tests (`cargo test`): invoker auth, `authorize_as_current_contract` hacia Blend, solo-relayer y solo-admin |
 | Documento de riesgos de composabilidad | `docs/risks.md` y la sección 5 de este documento |
 | Repo, diagrama y artefactos | README, `docs/architecture.md` y `caatinga.artifacts.json` |
 | Deploy reproducible y `ctg status` en testnet | `ctg deploy --force` + `ctg wire`; `docs/ctg-status-testnet.txt` |

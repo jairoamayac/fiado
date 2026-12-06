@@ -23,6 +23,18 @@ pub trait Pool {
 
 const BPS: i128 = 10_000;
 const DAY: u64 = 86_400;
+/// Storage rent (Raven security checklist #8): keep live state from archiving.
+/// ~1 ledger / 5 s -> 17_280 ledgers a day. Extend to 30 days whenever under 7.
+const LEDGERS_DAY: u32 = 17_280;
+const TTL_MIN: u32 = 7 * LEDGERS_DAY;
+const TTL_MAX: u32 = 30 * LEDGERS_DAY;
+fn bump(env: &Env) {
+    env.storage().instance().extend_ttl(TTL_MIN, TTL_MAX);
+}
+fn keep(env: &Env, k: &Key) {
+    env.storage().persistent().extend_ttl(k, TTL_MIN, TTL_MAX);
+    bump(env);
+}
 const MAX_LINES: u32 = 50;
 const LIQ_BONUS_BPS: i128 = 500; // 5 %
 const CLOSE_FACTOR_BPS: i128 = 5_000; // at most 50 % of the debt per liquidation
@@ -97,6 +109,7 @@ fn pos(env: &Env, user: &Address) -> Position {
 
 fn save_pos(env: &Env, user: &Address, p: &Position) {
     env.storage().persistent().set(&Key::Pos(user.clone()), p);
+    keep(env, &Key::Pos(user.clone()));
 }
 
 fn positive(env: &Env, amount: i128) {
@@ -144,9 +157,9 @@ impl Libreta {
         if daily_cap < per_payment_cap {
             panic_with_error!(&env, LibretaError::BadAmount);
         }
-        env.storage()
-            .persistent()
-            .set(&Key::Mandate(user), &Mandate { per_payment_cap, daily_cap });
+        let mk = Key::Mandate(user);
+        env.storage().persistent().set(&mk, &Mandate { per_payment_cap, daily_cap });
+        keep(&env, &mk);
     }
 
     /// Pay `payee` in fUSD by borrowing exactly `amount` against the user's BTC.
@@ -182,6 +195,8 @@ impl Libreta {
         p.debt = debt_after;
         save_pos(&env, &user, &p);
         env.storage().persistent().set(&sk, &(today, spent + amount));
+        keep(&env, &sk);
+        keep(&env, &Key::Mandate(user.clone()));
         let line = Line { payee: payee.clone(), amount, fee, memo, timestamp: env.ledger().timestamp() };
         let lk = Key::Lines(user.clone());
         let mut lines: Vec<Line> = env.storage().persistent().get(&lk).unwrap_or(Vec::new(&env));
@@ -190,6 +205,7 @@ impl Libreta {
         }
         lines.push_back(line.clone());
         env.storage().persistent().set(&lk, &lines);
+        keep(&env, &lk);
 
         // 4. Interaction: the pool pays the payee directly. The libreta is the direct caller,
         //    so the pool's `borrower.require_auth()` is satisfied by invoker auth.

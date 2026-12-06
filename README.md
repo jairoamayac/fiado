@@ -25,12 +25,12 @@ Envío para el bounty *Multi-Contract & Composable DeFi* de Caatinga (GrantFox).
 
 | Contrato | ID |
 |---|---|
-| tbtc | [CAJNN5MJLIKJWQN7YEJ5FDTPQOPQ5F63MVLLVGVUFCDMUTJOHXR7N5CX](https://stellar.expert/explorer/testnet/contract/CAJNN5MJLIKJWQN7YEJ5FDTPQOPQ5F63MVLLVGVUFCDMUTJOHXR7N5CX) |
-| fusd | [CAKW2NMOBJHGLRAC4XLVRCX5KMVLR2J5UCJ22TN3CJ5XRKH3HJMLW72J](https://stellar.expert/explorer/testnet/contract/CAKW2NMOBJHGLRAC4XLVRCX5KMVLR2J5UCJ22TN3CJ5XRKH3HJMLW72J) |
-| price_oracle | [CBTB5DUL443J6P5GXR4Z6JEVUCH7YLXDS4SZZC5XKIAECU5GHBBT7UAE](https://stellar.expert/explorer/testnet/contract/CBTB5DUL443J6P5GXR4Z6JEVUCH7YLXDS4SZZC5XKIAECU5GHBBT7UAE) |
-| margin_guard | [CD2NHTI2NZB4YKRFRA2MG34CAD473GEC4VXXIGEO54OE54CQIKEMXLNI](https://stellar.expert/explorer/testnet/contract/CD2NHTI2NZB4YKRFRA2MG34CAD473GEC4VXXIGEO54OE54CQIKEMXLNI) |
-| credit_pool | [CAZITAIOWZZJPWEC4CEDHE77GQFHLLTXQBCXSR564NSNXGXWCT4OM4TI](https://stellar.expert/explorer/testnet/contract/CAZITAIOWZZJPWEC4CEDHE77GQFHLLTXQBCXSR564NSNXGXWCT4OM4TI) |
-| libreta | [CBIGFITWCSSZ3NOOM6T3T7YKBEVLZI3H6RAIQBKW6G6ET53BD5EV3SYR](https://stellar.expert/explorer/testnet/contract/CBIGFITWCSSZ3NOOM6T3T7YKBEVLZI3H6RAIQBKW6G6ET53BD5EV3SYR) |
+| tbtc | [CCXP2NUXGZ5JUNZM5DQJGOKRUQ43IDYUMOYCKYK5GX3QDJ5Z2YY6I2LD](https://stellar.expert/explorer/testnet/contract/CCXP2NUXGZ5JUNZM5DQJGOKRUQ43IDYUMOYCKYK5GX3QDJ5Z2YY6I2LD) |
+| fusd | [CBUYNGLQRCDGLLEABOIG7D7KLVLEY3G7LPMFG5F4D5O6G45PVCBEHC4D](https://stellar.expert/explorer/testnet/contract/CBUYNGLQRCDGLLEABOIG7D7KLVLEY3G7LPMFG5F4D5O6G45PVCBEHC4D) |
+| price_oracle | [CCT457N47KSC55OG65RSXNOGTGXGMZLNYBPDK64IMVGNCAD2MBHWI5K4](https://stellar.expert/explorer/testnet/contract/CCT457N47KSC55OG65RSXNOGTGXGMZLNYBPDK64IMVGNCAD2MBHWI5K4) |
+| margin_guard | [CBL6L3NVI6O2DYJN7KXNEONY2P4FDF64D2NH7U7S6SWEVQDTZNLDFZMY](https://stellar.expert/explorer/testnet/contract/CBL6L3NVI6O2DYJN7KXNEONY2P4FDF64D2NH7U7S6SWEVQDTZNLDFZMY) |
+| credit_pool | [CCTJMZOWOFXOTNXAAXKJ5KD725XUTTPP2MDWHD2CCZ7OWQOWHJQOCCRA](https://stellar.expert/explorer/testnet/contract/CCTJMZOWOFXOTNXAAXKJ5KD725XUTTPP2MDWHD2CCZ7OWQOWHJQOCCRA) |
+| libreta | [CDOMTAXFZHCCSFMXOCWSOYV4CFNWF4IP5KQY3FVL6B6E4UTWQQXQTFDX](https://stellar.expert/explorer/testnet/contract/CDOMTAXFZHCCSFMXOCWSOYV4CFNWF4IP5KQY3FVL6B6E4UTWQQXQTFDX) |
 
 Pago real ejecutado con `scripts/demo.sh`: 0,01 tBTC de colateral → pago de 25 fUSD a una tienda
 (comisión 0,125) → margen 3.980 %. Salida de `ctg status`: [docs/ctg-status-testnet.txt](docs/ctg-status-testnet.txt).
@@ -68,10 +68,11 @@ Lógica y seguridad: topes del mandato con reinicio diario, margen que bloquea p
 el bitcoin, precio viejo, retiro que rompería el margen, liquidación con close factor y bono,
 comisión para ahorradores, y reentrada rechazada por el host desde un guardián hostil.
 
-Integraciones y lecciones de incidentes reales (24 tests en total):
+Integraciones y lecciones de incidentes reales (25 tests en total):
 - `idle_dollars_earn_in_blend_and_come_back_for_payments`, `at_most_80_percent_goes_to_blend`, `a_broken_blend_does_not_brick_the_pool`, `only_admin_moves_money_into_blend` (Blend)
 - `benchmark_reads_the_etherfuse_feed`, `only_relayer_sets_rates` (Etherfuse)
 - `circuit_breaker_refuses_manipulated_jumps` (oráculo, tras el ataque USTRY/Reflector)
+- `pause_stops_new_credit_but_never_blocks_exits` (pausa de emergencia)
 
 ## Prior art (validado con Raven, 2026-12-01)
 
@@ -129,9 +130,9 @@ Los IDs se leen de `caatinga.artifacts.json`: tras un `ctg deploy`, la app apunt
 
 | Mercado USDC | ID |
 |---|---|
-| credit_pool_usdc | [CCWQDF2G…](https://stellar.expert/explorer/testnet/contract/CCWQDF2GERM5TRJKOBUVVW4PE2JWEL4R26HR2XZOD3CRDF35T5K57BGJ) |
-| libreta_usdc | [CAALCTMR…](https://stellar.expert/explorer/testnet/contract/CAALCTMRBJ6UPIQSET33AKTMWWEQEDV5PUWQ2K3BQEYMEOYQZZMP4F66) |
-| yield_feed | [CBZU5IBR43WWATAPI4RFHPN3DIW3NYVZBGUWMGG6GPRLAPTKAVIYPGIL](https://stellar.expert/explorer/testnet/contract/CBZU5IBR43WWATAPI4RFHPN3DIW3NYVZBGUWMGG6GPRLAPTKAVIYPGIL) |
-| credit_pool_blend | [CBGNCBFF7M27EC7KEN4HDWQ7LUPUKZZKHA5AXYYW54AOO6ZWHKWADPN2](https://stellar.expert/explorer/testnet/contract/CBGNCBFF7M27EC7KEN4HDWQ7LUPUKZZKHA5AXYYW54AOO6ZWHKWADPN2) |
-| libreta_blend | [CAMMFFGNHXQBP7AOPBZV5FQSMEO6T4MAV4DR6RGSCQ57SWR3MXMSCEHG](https://stellar.expert/explorer/testnet/contract/CAMMFFGNHXQBP7AOPBZV5FQSMEO6T4MAV4DR6RGSCQ57SWR3MXMSCEHG) |
+| credit_pool_usdc | [CDNBQUAQ…](https://stellar.expert/explorer/testnet/contract/CDNBQUAQZRIGMWXIJLTGIS4J5WI37VLBOVLEU5FSGYNLNHOOWJ5JJO5E) |
+| libreta_usdc | [CADQXG7M…](https://stellar.expert/explorer/testnet/contract/CADQXG7MOEL6W2GCRULFI3HOQ6GE56XA2OMSSRV2KZOUZPZ5IPJNCBS4) |
+| yield_feed | [CATIEQF5H7JCWNZ6XJPK6PZ66WDAD7CUWL2TUHRZBKOFOAJTXWE5GADZ](https://stellar.expert/explorer/testnet/contract/CATIEQF5H7JCWNZ6XJPK6PZ66WDAD7CUWL2TUHRZBKOFOAJTXWE5GADZ) |
+| credit_pool_blend | [CAKI3GAA45EZPA6R4HMNN6SU7TLVNA5NBXDGN2C4LTQHL3NUPPYP5ZXO](https://stellar.expert/explorer/testnet/contract/CAKI3GAA45EZPA6R4HMNN6SU7TLVNA5NBXDGN2C4LTQHL3NUPPYP5ZXO) |
+| libreta_blend | [CBMK6MXY6LRD5BM74SZATMKWZRNF3NILCOUGYQP2ZLPIZNJVL4YH5EW2](https://stellar.expert/explorer/testnet/contract/CBMK6MXY6LRD5BM74SZATMKWZRNF3NILCOUGYQP2ZLPIZNJVL4YH5EW2) |
 | Reflector BTC/USD (externo) | [CCYOZJCO…](https://stellar.expert/explorer/testnet/contract/CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63) |

@@ -21,6 +21,15 @@ pub mod blend {
 /// Blend v2 fixed-point scale for b_rate / d_rate.
 const SCALAR_12: i128 = 1_000_000_000_000;
 const SUPPLY: u32 = 0;
+/// Storage rent (Raven security checklist #8): keep live state from archiving.
+/// ~1 ledger / 5 s -> 17_280 ledgers a day. Extend to 30 days whenever under 7.
+const LEDGERS_DAY: u32 = 17_280;
+const TTL_MIN: u32 = 7 * LEDGERS_DAY;
+const TTL_MAX: u32 = 30 * LEDGERS_DAY;
+fn bump(env: &Env) {
+    env.storage().instance().extend_ttl(TTL_MIN, TTL_MAX);
+}
+
 /// At most 80 % of the pool's assets may sit in Blend: the rest stays liquid for payments.
 pub const MAX_INVEST_BPS: i128 = 8_000;
 const WITHDRAW: u32 = 1;
@@ -35,6 +44,7 @@ enum Key {
     Shares(Address),
     Strategy,
     Feed,
+    Paused,
 }
 
 #[contracterror]
@@ -49,6 +59,7 @@ pub enum PoolError {
     NoStrategy = 6,
     NoFeed = 7,
     InvestCap = 8,
+    Paused = 9,
 }
 
 #[contract]
@@ -68,6 +79,14 @@ fn borrower(env: &Env) -> Address {
         .instance()
         .get(&Key::Borrower)
         .unwrap_or_else(|| panic_with_error!(env, PoolError::BorrowerNotSet))
+}
+
+/// Emergency stop (checklist: "pause for value-bearing contracts"). While paused no new
+/// credit is opened and nothing goes to Blend; savers can still withdraw and borrowers repay.
+fn not_paused(env: &Env) {
+    if env.storage().instance().get(&Key::Paused).unwrap_or(false) {
+        panic_with_error!(env, PoolError::Paused);
+    }
 }
 
 fn admin(env: &Env) -> Address {
@@ -166,6 +185,7 @@ impl CreditPool {
 
     pub fn deposit(env: Env, lender: Address, amount: i128) -> i128 {
         lender.require_auth();
+        not_paused(&env);
         if amount <= 0 {
             panic_with_error!(&env, PoolError::BadAmount);
         }
@@ -175,6 +195,8 @@ impl CreditPool {
         let sk = Key::Shares(lender.clone());
         let mine: i128 = env.storage().persistent().get(&sk).unwrap_or(0);
         env.storage().persistent().set(&sk, &(mine + shares));
+        env.storage().persistent().extend_ttl(&sk, TTL_MIN, TTL_MAX);
+        bump(&env);
         env.storage().instance().set(&Key::TotalShares, &(ts + shares));
         tok(&env).transfer(&lender, &env.current_contract_address(), &amount);
         shares
@@ -192,6 +214,10 @@ impl CreditPool {
         let me = env.current_contract_address();
         ensure_liquid(&env, amount);
         env.storage().persistent().set(&sk, &(mine - shares));
+        if mine - shares > 0 {
+            env.storage().persistent().extend_ttl(&sk, TTL_MIN, TTL_MAX);
+        }
+        bump(&env);
         env.storage().instance().set(&Key::TotalShares, &(ts - shares));
         tok(&env).transfer(&me, &lender, &amount);
         amount
@@ -201,6 +227,8 @@ impl CreditPool {
     /// authorized by the host automatically (invoker auth) — no signature involved.
     pub fn borrow(env: Env, to: Address, amount: i128, fee: i128) {
         borrower(&env).require_auth();
+        not_paused(&env);
+        bump(&env);
         if amount <= 0 || fee < 0 {
             panic_with_error!(&env, PoolError::BadAmount);
         }
@@ -236,6 +264,7 @@ impl CreditPool {
     /// Admin moves idle dollars into Blend (keeps whatever stays liquid for payments).
     pub fn invest(env: Env, amount: i128) {
         admin(&env).require_auth();
+        not_paused(&env);
         let b = strategy(&env).unwrap_or_else(|| panic_with_error!(&env, PoolError::NoStrategy));
         if amount <= 0 || amount > tok(&env).balance(&env.current_contract_address()) {
             panic_with_error!(&env, PoolError::BadAmount);
@@ -254,6 +283,16 @@ impl CreditPool {
             panic_with_error!(&env, PoolError::BadAmount);
         }
         withdraw_from_blend(&env, &b, amount);
+    }
+
+    pub fn set_paused(env: Env, paused: bool) {
+        admin(&env).require_auth();
+        env.storage().instance().set(&Key::Paused, &paused);
+        env.events().publish((symbol_short!("paused"),), paused);
+    }
+
+    pub fn paused(env: Env) -> bool {
+        env.storage().instance().get(&Key::Paused).unwrap_or(false)
     }
 
     pub fn invested(env: Env) -> i128 {
@@ -444,6 +483,23 @@ mod test {
         pool.set_strategy(&b);
         assert_eq!(pool.try_invest(&801).err(), Some(Ok(PoolError::InvestCap.into())));
         pool.invest(&800);
+    }
+
+    #[test]
+    fn pause_stops_new_credit_but_never_blocks_exits() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let (admin, t, pool, _) = setup(&env);
+        test_token::TestTokenClient::new(&env, &t).mint(&admin, &1_000);
+        pool.deposit(&admin, &1_000);
+        let libreta = Address::generate(&env);
+        pool.set_borrower(&libreta);
+        pool.set_paused(&true);
+        assert_eq!(pool.try_borrow(&Address::generate(&env), &10, &0).err(), Some(Ok(PoolError::Paused.into())));
+        assert!(pool.try_deposit(&admin, &1).is_err());
+        pool.withdraw(&admin, &500); // savers can always leave
+        env.set_auths(&[]);
+        assert!(pool.try_set_paused(&false).is_err()); // only the admin
     }
 
     #[test]
