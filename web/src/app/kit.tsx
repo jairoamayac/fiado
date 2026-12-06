@@ -85,13 +85,10 @@ export function MarginRing({ hp, size = 128, onDark, hasBacking = true }: { hp: 
           <path d={arc(151, G_MAX)} stroke="var(--dolar)" />
         </g>
         {[120, 150].map((v) => {
-          const [x1, y1] = pt(v, r + 6), [x2, y2] = pt(v, r - 6), [lx, ly] = pt(v, r + 14);
-          return (
-            <g key={v}>
-              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={ink} strokeWidth="1.8" strokeLinecap="round" />
-              <text x={lx} y={ly + 2} textAnchor="middle" fontSize="8" fontFamily="JetBrains Mono" fill={ink} opacity=".75">{v}</text>
-            </g>
-          );
+          // Zone boundaries only: the colours (red · amber · green) and the word in the centre
+          // carry the meaning; raw thresholds (120 / 150) were jargon for users.
+          const [x1, y1] = pt(v, r + 6), [x2, y2] = pt(v, r - 6);
+          return <line key={v} x1={x1} y1={y1} x2={x2} y2={y2} stroke={ink} strokeWidth="1.8" strokeLinecap="round" />;
         })}
         {hp !== null && (
           <g style={{ transition: "all .8s ease" }}>
