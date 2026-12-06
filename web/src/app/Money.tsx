@@ -8,9 +8,9 @@ import { useWallet } from "@/lib/wallet";
 import { fmt, short, toUnits, v, safeRead, IDS, BLEND_POOL, BLEND_USDC } from "@/lib/stellar";
 import { ClayShop, ClayPiggy, IconCopy, IconGuard, IconArrow } from "@/brand/icons";
 import { LogoMark } from "@/brand/Logo";
-import { Card, Screen, Title, Field, Label, Chips, Stat } from "./kit";
+import { Card, Screen, Title, Field, Label, Chips, Stat, cushionText } from "./kit";
 import { MandateSheet } from "./Home";
-import { cn } from "@/lib/utils";
+import { cn, usd, pct as fpct } from "@/lib/utils";
 
 const q = new URLSearchParams(location.search);
 const MEMOS = {
@@ -74,9 +74,9 @@ export function Pay() {
 
       {/* Preview: what the contracts will check */}
       <Card className="space-y-2.5">
-        <Row k={t("fee_line")} v={`$${fee.toFixed(2)}`} />
+        <Row k={t("fee_line")} v={usd(fee, lang)} />
         <Row k={t("per_payment")} v={cap === null ? "—" : `$${cap}`} bad={overCap} />
-        <Row k={t("margin")} v={f.collUsd ? `${after.toFixed(0)} %` : "—"} bad={!!f.collUsd && !ok} good={!!f.collUsd && ok} />
+        <Row k={t("margin")} v={f.collUsd ? (cushionText(after, lang) ?? t("margin_risk")) : "—"} bad={!!f.collUsd && !ok} good={!!f.collUsd && ok} />
         <div className="h-2 rounded-full bg-paper-2 overflow-hidden relative">
           <div className={cn("h-full rounded-full transition-all", ok ? "bg-dolar" : after >= 120 ? "bg-sats" : "bg-margen")} style={{ width: `${Math.min(after / 3, 100)}%` }} />
           <i className="absolute top-0 bottom-0 w-px bg-ink/50" style={{ left: "50%" }} />
@@ -88,7 +88,7 @@ export function Pay() {
       <Button size="lg" className="w-full" disabled={f.busy || !w.address || !to.startsWith("G") || n <= 0}
         onClick={() => f.act(t("pay_btn", { a: `$${n}` }), f.M.libreta, "pay",
           [v.addr(w.address!), v.addr(to.trim()), v.i128(toUnits(amt.replace(",", "."))), v.sym((memo || "pago").replace(/[^A-Za-z0-9_]/g, "_").slice(0, 32))])}>
-        {t("pay_btn", { a: n.toLocaleString(locale(lang), { style: "currency", currency: "USD" }) })} <IconArrow />
+        {t("pay_btn", { a: usd(n, lang) })} <IconArrow />
       </Button>
     </Screen>
   );
@@ -186,7 +186,7 @@ export function Save() {
       <div className="grid grid-cols-2 gap-3">
         <Card tone="mint"><Stat label={t("pool_assets")} value={`$${fmt(s.assets, 0, L)}`} /></Card>
         <Card tone="peach"><Stat label={t("pool_lent")} value={`$${fmt(s.out, 2, L)}`} /></Card>
-        <Card tone="sky"><Stat label={t("utilization")} value={`${util.toFixed(1)} %`} /></Card>
+        <Card tone="sky"><Stat label={t("utilization")} value={fpct(util, lang, 1)} /></Card>
         <Card tone="lilac"><Stat label={t("your_shares")} value={fmt(s.shares, 2, L)} /></Card>
       </div>
 
@@ -259,7 +259,7 @@ function Yields() {
       });
     })();
   }, [mk, M.pool]);
-  const pct = (n: number) => `${n.toLocaleString(L, { maximumFractionDigits: 2 })} %`;
+  const pct = (n: number) => fpct(n, lang, 2);
   return (
     <Card className="space-y-3">
       <p className="font-semibold text-[17px]">{y.title}</p>

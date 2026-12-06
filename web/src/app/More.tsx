@@ -5,8 +5,8 @@ import { useFiado, ago, THEMES, type Theme, type Position } from "@/lib/fiado";
 import { useWallet } from "@/lib/wallet";
 import { IDS, REFLECTOR, fmt, short, v, safeRead, recentBorrowers } from "@/lib/stellar";
 import { ClayGavel, ClayChart, IconGlobe, IconPalette, IconOut, IconRefresh, IconCopy } from "@/brand/icons";
-import { Card, Screen, Title, Label, Chips, marginTone } from "./kit";
-import { cn } from "@/lib/utils";
+import { Card, Screen, Title, Label, Chips, marginTone, cushionText } from "./kit";
+import { cn, usd as fusd, pct } from "@/lib/utils";
 import { toast } from "sonner";
 
 const SWATCH: Record<Theme, [string, string, string]> = {
@@ -111,7 +111,10 @@ function Radar() {
             <p className="font-mono text-[13px]">{short(u)}</p>
             <p className="text-[12px] text-ink-soft">{fmt(p.collateral, 5, locale(lang))} tBTC · ${fmt(p.debt, 2, locale(lang))}</p>
           </div>
-          <span className={cn("num text-[18px]", marginTone(h))}>{h.toFixed(0)}%</span>
+          <span className={cn("text-right leading-tight", marginTone(h))}>
+            <span className="block font-semibold text-[15px]">{t(h >= 150 ? "margin_safe" : h >= 120 ? "margin_warn" : "margin_risk")}</span>
+            {h >= 120 && <span className="block text-[11px] text-ink-soft">{cushionText(h, lang)}</span>}
+          </span>
           {h < 120 && (
             <Button variant="destructive" size="xs" disabled={busy || !w.address}
               onClick={() => act(t("collect_half"), M.libreta, "liquidate", [v.addr(w.address!), v.addr(u), v.i128(p.debt / 2n)])}>{t("collect_half")}</Button>
@@ -127,7 +130,7 @@ function Price() {
   const { s, btcUsd } = useFiado();
   const refl = s.refl ? Number(s.refl.price) / 1e14 : 0;
   const diff = refl && btcUsd ? ((btcUsd - refl) / refl) * 100 : 0;
-  const usd = (n: number) => n ? n.toLocaleString(locale(lang), { style: "currency", currency: "USD", maximumFractionDigits: 0 }) : "—";
+  const usd = (n: number) => (n ? fusd(n, lang, 0) : "—");
   return (
     <Card className="space-y-3">
       <div className="flex items-center gap-3">
@@ -137,7 +140,7 @@ function Price() {
       <div className="grid grid-cols-3 gap-2 text-center">
         <div className="rounded-2xl bg-sky p-2.5"><Label className="text-[11px] m-0">{t("reflector")}</Label><p className="num text-[17px]">{usd(refl)}</p><p className="text-[11px] text-ink-soft">{t("updated_ago", { t: ago(s.refl?.timestamp) })}</p></div>
         <div className="rounded-2xl bg-sats-tint p-2.5"><Label className="text-[11px] m-0">{t("our_oracle")}</Label><p className="num text-[17px]">{usd(btcUsd)}</p><p className="text-[11px] text-ink-soft">{t("updated_ago", { t: ago(s.price?.timestamp) })}</p></div>
-        <div className={cn("rounded-2xl p-2.5", Math.abs(diff) < 2 ? "bg-dolar-tint" : "bg-margen-tint")}><Label className="text-[11px] m-0">{t("diff")}</Label><p className="num text-[17px]">{diff.toFixed(1)}%</p><p className="text-[11px] text-ink-soft">{Math.abs(diff) < 2 ? t("in_sync") : t("crash_demo")}</p></div>
+        <div className={cn("rounded-2xl p-2.5", Math.abs(diff) < 2 ? "bg-dolar-tint" : "bg-margen-tint")}><Label className="text-[11px] m-0">{t("diff")}</Label><p className="num text-[17px]">{pct(diff, lang, 1)}</p><p className="text-[11px] text-ink-soft">{Math.abs(diff) < 2 ? t("in_sync") : t("crash_demo")}</p></div>
       </div>
     </Card>
   );

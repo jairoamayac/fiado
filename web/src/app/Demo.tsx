@@ -1,3 +1,4 @@
+import { usd } from "@/lib/utils";
 import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useI18n, locale, type Lang } from "@/lib/i18n";
@@ -249,7 +250,7 @@ function Receipt() {
         <div className="grid grid-cols-3 gap-2 mt-4 text-left">
           <Mini label={c.receipt_shop} value={`$${fmt(last?.amount, 2, L)}`} />
           <Mini label={c.receipt_btc} value={`${fmt(s.pos?.collateral, 4, L)}`} sub="tBTC" />
-          <Mini label={c.receipt_debt} value={`$${debt.toFixed(2)}`} sub={btcUsd ? undefined : undefined} />
+          <Mini label={c.receipt_debt} value={usd(debt, lang)} sub={btcUsd ? undefined : undefined} />
         </div>
       </div>
       <InsideFlow />

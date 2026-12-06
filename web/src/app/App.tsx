@@ -28,7 +28,7 @@ export default function App() {
       <Toaster />
       {!signedIn ? <Onboarding onGuest={() => setGuest(true)} /> : (
         <>
-          <TopBar />
+          <TopBar tab={tab} />
           <main className="flex-1 overflow-y-auto overscroll-contain">
             {tab === "home" && <Home go={setTab} />}
             {tab === "pay" && <Pay />}
@@ -55,7 +55,7 @@ function Phone({ children }: { children: ReactNode }) {
   );
 }
 
-function TopBar() {
+function TopBar({ tab }: { tab: Tab }) {
   const { t, lang } = useI18n();
   const { mk, setMk } = useFiado();
   const c = useCopy();
@@ -79,10 +79,10 @@ function TopBar() {
         ))}
       </div>
       </div>
-      <p className="basis-full mt-2 text-[12px] text-ink-soft">
+      {(tab === "home" || tab === "save") && <p className="basis-full mt-2 text-[12px] text-ink-soft">
         <span className={cn("inline-block mr-1.5 px-1.5 rounded font-bold text-[10px] align-middle", mk === "fusd" ? "bg-sats-tint text-sats-edge" : "bg-dolar-tint text-ink")}>{mk === "fusd" ? (lang === "en" ? "OURS" : lang === "pt" ? "NOSSO" : "NUESTRO") : (lang === "en" ? "EXTERNAL" : "EXTERNO")}</span>
         {NOTE[mk][lang as "es" | "pt" | "en"] ?? NOTE[mk].es}
-      </p>
+      </p>}
       <Sheet open={how} onOpenChange={setHow} title={c.how}>
         <Story compact />
         <SafetyRow />
@@ -104,9 +104,11 @@ function BottomNav({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
         const on = id === tab;
         return (
           <button key={id} onClick={() => setTab(id)} aria-label={t(label)}
-            className={cn("h-[52px] rounded-full flex items-center justify-center gap-1.5 transition-all duration-300 [&_svg]:size-[22px]",
-              on ? "flex-[2.2] bg-sats text-[#1a0d00] font-semibold text-[14px]" : "flex-1 opacity-75 hover:opacity-100")}>
-            {icon}{on && <span className="truncate">{t(label)}</span>}
+            aria-current={on ? "page" : undefined}
+            className={cn("h-[52px] min-w-0 rounded-full flex items-center justify-center transition-all duration-300",
+              on ? "flex-[1.9] gap-1.5 bg-sats text-[#1a0d00] font-semibold text-[14px] [&_svg]:size-[22px]"
+                 : "flex-1 flex-col gap-0.5 opacity-80 hover:opacity-100 [&_svg]:size-[20px]")}>
+            {icon}<span className={cn("truncate", !on && "text-[10px] font-medium leading-none")}>{t(label)}</span>
           </button>
         );
       })}

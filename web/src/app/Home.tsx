@@ -1,3 +1,4 @@
+import { usd } from "@/lib/utils";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -164,7 +165,7 @@ export function RepaySheet({ open, onOpenChange }: SheetProps) {
   const me = w.address ? v.addr(w.address) : null;
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={t("repay_title")}
-      description={`${t("debt")}: $${debt.toFixed(2)} · ${M.symbol} ${fmt(s.usdBal, 2, locale(lang))}`} art={<ClayDollar size={64} />}>
+      description={`${t("debt")}: ${usd(debt, lang)} · ${M.symbol} ${fmt(s.usdBal, 2, locale(lang))}`} art={<ClayDollar size={64} />}>
       <Field label={t("amount")} value={amt} onChange={setAmt} suffix={
         <button className="rounded-full bg-paper-2 px-2.5 py-1 text-xs" onClick={() => setAmt(debt.toFixed(7))}>{t("all")}</button>
       } inputMode="decimal" />

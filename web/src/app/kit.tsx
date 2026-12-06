@@ -43,6 +43,13 @@ export function Stat({ label, value, sub, className, valueClass }: { label: stri
   );
 }
 
+/** How far bitcoin can fall before the tab becomes collectable (120 %). Humans read this,
+ *  not a coverage ratio: "1758 %" means nothing, "BTC can drop 93 %" does. */
+export const cushion = (hp: number) => Math.max(0, Math.min(99, Math.floor((1 - 120 / hp) * 100)));
+const CUSH = { es: "aguanta", pt: "aguenta", en: "can drop" } as const;
+export const cushionText = (hp: number, lang: string) =>
+  hp < 120 ? null : `${CUSH[lang as keyof typeof CUSH] ?? CUSH.es} −${cushion(hp)} % BTC`;
+
 export const marginTone = (hp: number | null) =>
   hp === null ? "text-ink-soft" : hp >= 150 ? "text-dolar" : hp >= 120 ? "text-sats-edge" : "text-margen";
 
@@ -53,7 +60,7 @@ export const marginTone = (hp: number | null) =>
  */
 const G_MIN = 100, G_MAX = 250;
 export function MarginRing({ hp, size = 128, onDark, hasBacking = true }: { hp: number | null; size?: number; onDark?: boolean; hasBacking?: boolean }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const cx = 60, cy = 58, r = 46;
   const ang = (v: number) => Math.PI + ((Math.min(Math.max(v, G_MIN), G_MAX) - G_MIN) / (G_MAX - G_MIN)) * Math.PI;
   const pt = (v: number, rr = r) => [cx + rr * Math.cos(ang(v)), cy + rr * Math.sin(ang(v))] as const;
@@ -65,8 +72,9 @@ export function MarginRing({ hp, size = 128, onDark, hasBacking = true }: { hp: 
   const dim = hp === null ? 0.35 : 1;
   const tone = hp === null ? ink : hp >= 150 ? "var(--dolar)" : hp >= 120 ? (onDark ? "#7a3d00" : "var(--sats-edge)") : "var(--margen)";
   const [nx, ny] = hp === null ? [cx, cy] : pt(hp, r - 14);
-  const big = hp === null ? "—" : hp > 999 ? "999+%" : `${Math.round(hp)}%`;
-  const sub = hp !== null ? t(hp >= 150 ? "margin_safe" : hp >= 120 ? "margin_warn" : "margin_risk")
+  // Big: the state in words. Small: how much bitcoin can fall before anyone may collect.
+  const big = hp === null ? "—" : t(hp >= 150 ? "margin_safe" : hp >= 120 ? "margin_warn" : "margin_risk");
+  const sub = hp !== null ? (cushionText(hp, lang) ?? t("collect_half"))
     : hasBacking ? t("margin_none") : t("no_backing");
   return (
     <div className="relative" style={{ width: size, height: size * 0.78 }}>
