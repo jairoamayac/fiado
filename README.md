@@ -11,6 +11,7 @@ Submission for the Caatinga (GrantFox) bounty **Multi-Contract & Composable DeFi
 | 🔁 **Price relayer** (Cloudflare Worker, live status) | https://fiado-relayer.jairoamayac.workers.dev |
 | 📜 **Contracts on testnet** | [Deployed contracts](#deployed-on-testnet) |
 | 🧾 **On-chain proof** | [Transactions](#on-chain-proof) |
+| 🛠️ **Caatinga friction log** | [FRICTION_LOG.md](FRICTION_LOG.md): 19 issues, timings and repro steps |
 
 ## Bounty checklist
 
@@ -18,7 +19,7 @@ Submission for the Caatinga (GrantFox) bounty **Multi-Contract & Composable DeFi
 |---|---|
 | ≥ 3 contracts with real cross-contract calls | 6 contracts, 11 instances. Flow: [docs/architecture.md](docs/architecture.md) |
 | `caatinga.config.ts` declaring deploy order and wiring | [caatinga.config.ts](caatinga.config.ts): `dependsOn` and 17 `postDeploy` hooks |
-| `ctg wire` | Re-runnable. All hooks are idempotent ([FRICTION_LOG.md #13](FRICTION_LOG.md)) |
+| `ctg wire` | Re-runnable: the wiring hooks are idempotent. The two seed hooks (mint and deposit) add liquidity again on each run ([FRICTION_LOG.md #4–5](FRICTION_LOG.md#wiring-and-redeploy-design)) |
 | Tests of cross-contract auth | 25 tests, see [Tests](#tests) |
 | Docs on composability risks | [docs/risks.md](docs/risks.md) |
 | Architecture diagram | [docs/architecture.md](docs/architecture.md) |
@@ -26,7 +27,7 @@ Submission for the Caatinga (GrantFox) bounty **Multi-Contract & Composable DeFi
 | Reproducible deploy | [Reproduce it](#reproduce-it) and [scripts/demo.sh](scripts/demo.sh) |
 | `ctg status` on testnet | [docs/ctg-status-testnet.txt](docs/ctg-status-testnet.txt) |
 | Demo video ≤ 3 min | [video/fiado-demo.mp4](video/fiado-demo.mp4) |
-| Friction log | [FRICTION_LOG.md](FRICTION_LOG.md) (14 entries) |
+| **Caatinga friction log** | **[FRICTION_LOG.md](FRICTION_LOG.md)**: 19 issues (bugs, docs, performance with timings) plus what worked well |
 
 Extra: the problem, value proposition, competitors and business model are validated with Raven in [docs/validation.md](docs/validation.md).
 
