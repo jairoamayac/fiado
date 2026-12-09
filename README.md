@@ -11,29 +11,40 @@ Envío para el bounty *Multi-Contract & Composable DeFi* de Caatinga (GrantFox).
 - Validación del problema, propuesta de valor, modelo de negocio y competencia (con Raven): [docs/validation.md](docs/validation.md)
 - Friction log: [FRICTION_LOG.md](FRICTION_LOG.md)
 
-## Cinco contratos (seis instancias), todos se llaman entre sí
+## Seis contratos (11 instancias), todos se llaman entre sí
 
 | Contrato | Rol |
 |---|---|
-| `test_token` ×2 | Mismo WASM desplegado dos veces por Caatinga: **tBTC** (colateral, faucet 0,01) y **fUSD** (dólar que se presta, faucet 1.000). **Ambos los emite Fiado**: son tokens de prueba sin respaldo |
-| `price_oracle` | Precio BTC/USD con marca de tiempo; un solo relayer |
+| `test_token` ×2 | **tBTC** (colateral, faucet 0,01) y **fUSD** (dólar de la demo, faucet 1.000). **Ambos los emite Fiado**: son tokens de prueba sin respaldo |
+| `price_oracle` | Precio BTC/USD con marca de tiempo; un solo relayer; **cortacircuitos** de 30 % por actualización |
+| `yield_feed` | Tasas reales de los bonos de Etherfuse (CETES, TESOURO, USTRY), publicadas por el relayer |
 | `margin_guard` | Lee el oráculo; sí/no a nueva deuda (150 %), liquidable bajo 120 % |
-| `credit_pool` | Fondo de ahorradores; presta solo a la libreta cableada; la comisión sube el valor de las shares |
-| `libreta` | Colateral BTC, mandato (topes), pagos, estado de cuenta, repago y liquidación permisionless |
+| `credit_pool` ×3 | Fondo de ahorradores; presta solo a su libreta; invierte lo ocioso en **Blend** (máx. 80 %); pausa de emergencia |
+| `libreta` ×3 | Colateral BTC, mandato (topes), pagos, estado de cuenta, repago y liquidación permisionless |
 
-## Desplegado en testnet (2026-12-01)
+Tres mercados con el **mismo WASM**: fUSD (nuestro), USDC de Blend (con rendimiento en Blend) y USDC de Circle (desplegado, pool sin fondos).
+Detalle, diagrama y checklist de seguridad: [docs/architecture.md](docs/architecture.md).
+
+## Desplegado en testnet (2026-12-06)
 
 | Contrato | ID |
 |---|---|
 | tbtc | [CCXP2NUXGZ5JUNZM5DQJGOKRUQ43IDYUMOYCKYK5GX3QDJ5Z2YY6I2LD](https://stellar.expert/explorer/testnet/contract/CCXP2NUXGZ5JUNZM5DQJGOKRUQ43IDYUMOYCKYK5GX3QDJ5Z2YY6I2LD) |
 | fusd | [CBUYNGLQRCDGLLEABOIG7D7KLVLEY3G7LPMFG5F4D5O6G45PVCBEHC4D](https://stellar.expert/explorer/testnet/contract/CBUYNGLQRCDGLLEABOIG7D7KLVLEY3G7LPMFG5F4D5O6G45PVCBEHC4D) |
 | price_oracle | [CCT457N47KSC55OG65RSXNOGTGXGMZLNYBPDK64IMVGNCAD2MBHWI5K4](https://stellar.expert/explorer/testnet/contract/CCT457N47KSC55OG65RSXNOGTGXGMZLNYBPDK64IMVGNCAD2MBHWI5K4) |
+| yield_feed | [CATIEQF5H7JCWNZ6XJPK6PZ66WDAD7CUWL2TUHRZBKOFOAJTXWE5GADZ](https://stellar.expert/explorer/testnet/contract/CATIEQF5H7JCWNZ6XJPK6PZ66WDAD7CUWL2TUHRZBKOFOAJTXWE5GADZ) |
 | margin_guard | [CBL6L3NVI6O2DYJN7KXNEONY2P4FDF64D2NH7U7S6SWEVQDTZNLDFZMY](https://stellar.expert/explorer/testnet/contract/CBL6L3NVI6O2DYJN7KXNEONY2P4FDF64D2NH7U7S6SWEVQDTZNLDFZMY) |
 | credit_pool | [CCTJMZOWOFXOTNXAAXKJ5KD725XUTTPP2MDWHD2CCZ7OWQOWHJQOCCRA](https://stellar.expert/explorer/testnet/contract/CCTJMZOWOFXOTNXAAXKJ5KD725XUTTPP2MDWHD2CCZ7OWQOWHJQOCCRA) |
 | libreta | [CDOMTAXFZHCCSFMXOCWSOYV4CFNWF4IP5KQY3FVL6B6E4UTWQQXQTFDX](https://stellar.expert/explorer/testnet/contract/CDOMTAXFZHCCSFMXOCWSOYV4CFNWF4IP5KQY3FVL6B6E4UTWQQXQTFDX) |
+| credit_pool_blend | [CAKI3GAA45EZPA6R4HMNN6SU7TLVNA5NBXDGN2C4LTQHL3NUPPYP5ZXO](https://stellar.expert/explorer/testnet/contract/CAKI3GAA45EZPA6R4HMNN6SU7TLVNA5NBXDGN2C4LTQHL3NUPPYP5ZXO) |
+| libreta_blend | [CBMK6MXY6LRD5BM74SZATMKWZRNF3NILCOUGYQP2ZLPIZNJVL4YH5EW2](https://stellar.expert/explorer/testnet/contract/CBMK6MXY6LRD5BM74SZATMKWZRNF3NILCOUGYQP2ZLPIZNJVL4YH5EW2) |
+| credit_pool_usdc | [CDNBQUAQZRIGMWXIJLTGIS4J5WI37VLBOVLEU5FSGYNLNHOOWJ5JJO5E](https://stellar.expert/explorer/testnet/contract/CDNBQUAQZRIGMWXIJLTGIS4J5WI37VLBOVLEU5FSGYNLNHOOWJ5JJO5E) |
+| libreta_usdc | [CADQXG7MOEL6W2GCRULFI3HOQ6GE56XA2OMSSRV2KZOUZPZ5IPJNCBS4](https://stellar.expert/explorer/testnet/contract/CADQXG7MOEL6W2GCRULFI3HOQ6GE56XA2OMSSRV2KZOUZPZ5IPJNCBS4) |
+| Reflector BTC/USD (externo) | [CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63](https://stellar.expert/explorer/testnet/contract/CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63) |
+| Blend pool TestnetV2 (externo) | [CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF](https://stellar.expert/explorer/testnet/contract/CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF) |
 
 Pago real ejecutado con `scripts/demo.sh`: 0,01 tBTC de colateral → pago de 25 fUSD a una tienda
-(comisión 0,125) → margen 3.980 %. Salida de `ctg status`: [docs/ctg-status-testnet.txt](docs/ctg-status-testnet.txt).
+(comisión 0,125), firmado por un usuario nuevo en cada corrida. Salida de `ctg status`: [docs/ctg-status-testnet.txt](docs/ctg-status-testnet.txt).
 Decisiones de arquitectura (C4, ADR, escenarios de calidad): [docs/architecture-decisions.md](docs/architecture-decisions.md).
 
 ## Procedimiento limpio y reproducible
@@ -44,13 +55,15 @@ Requisitos: Node 22+, Rust con target `wasm32v1-none`, Stellar CLI ≥ 23.
 npm install
 npx ctg doctor
 stellar keys generate fiado-admin --network testnet --fund
-cargo test                                   # 17 tests
+cargo test                                   # 25 tests
 npx ctg build
 npx ctg deploy --network testnet --source fiado-admin   # despliega el grafo en orden y corre postDeploy
-npx ctg wire --network testnet --source fiado-admin     # re-ejecuta el cableado (idempotente salvo set_borrower)
+npx ctg wire --network testnet --source fiado-admin     # re-ejecuta el cableado (idempotente)
+curl -X POST https://fiado-relayer.jairoamayac.workers.dev/sync          # primer precio real
+curl -X POST https://fiado-relayer.jairoamayac.workers.dev/sync-yields   # tasas de Etherfuse
 npm run extend                               # prepaga la renta (issue #359)
 npx ctg status --network testnet
-bash scripts/demo.sh                         # faucet → depósito → mandato → pago → libreta
+bash scripts/demo.sh                         # usuario nuevo → faucet → depósito → mandato → pago → libreta (se detiene ante el primer error)
 ```
 
 `caatinga.artifacts.json` guarda `contractId` y `wasmHash` por red y se versiona en Git:
@@ -94,9 +107,9 @@ por pago, con mandato on-chain.
 Al final ves el recibo y una animación de las llamadas entre contratos: libreta → guardián → oráculo → pool → tienda.
 
 **Relayer de precio (Worker con cron):** https://fiado-relayer.jairoamayac.workers.dev
-- Cada 5 minutos copia BTC/USD de Reflector al oráculo de Fiado.
-- Firma con una llave dedicada (`fiado-relayer`) que solo puede llamar a `set_price`, autorizada con `price_oracle.set_relayer`.
-- `GET /` devuelve la frescura del precio y `POST /sync` fuerza una sincronización.
+- Cada 5 minutos copia BTC/USD de Reflector al oráculo de Fiado; cada hora, las tasas de Etherfuse a `yield_feed`.
+- Firma con una llave dedicada (`fiado-relayer`) que solo puede llamar a `set_price` y `set_rate`.
+- `GET /` devuelve la frescura del precio; `POST /sync` y `POST /sync-yields` fuerzan una sincronización.
 
 ```bash
 npm run web                      # http://localhost:5174
@@ -111,28 +124,20 @@ App móvil (PWA) en **TypeScript + React + Tailwind v4 + shadcn/ui**, en **espa�
 - **O con tu wallet**, vía Stellar Wallets Kit: Freighter, xBull, Albedo, Lobstr, Hana, Rabet, Ledger…
 - **Integración con Blend (real, en testnet)**: el mercado **USDC · Blend** usa el USDC de testnet de Blend. El `credit_pool` deposita los dólares que no presta en el pool `TestnetV2` de Blend (`submit` con `request_type` 0) y los retira solo cuando un pago o un retiro los necesita (`ensure_liquid`). El préstamo de Blend se lleva la transferencia con `authorize_as_current_contract`, porque esa llamada va un nivel por debajo del pool. `total_assets` suma lo invertido: `b_tokens × b_rate`, leído de Blend.
 - **Integración con Etherfuse (tasas reales en cadena)**: el contrato `yield_feed` guarda el rendimiento actual de los Stablebonds **CETES, TESOURO y USTRY**. El Worker relayer lo copia cada hora de la API pública de Etherfuse (`api.etherfuse.com/lookup/bonds/cost`, campo `current_basis_points`). Cada pool lo lee con una llamada entre contratos (`benchmark`). En testnet no se compran bonos: es la tasa de referencia contra la que se compara Blend.
-- **Dos mercados con el mismo código**: **fUSD**, un dólar de prueba que emitimos nosotros (sin respaldo, para que la demo siempre tenga liquidez), y **USDC**, que **no es nuestro**: es el contrato oficial de Circle en testnet. En producción solo quedaría USDC.
+- **Mercados en la app**: **fUSD**, un dólar de prueba que emitimos nosotros (etiqueta "NUESTRO"), y **USDC de Blend**, que **no es nuestro** (etiqueta "EXTERNO"). El mercado de USDC de Circle usa el mismo código y está desplegado, pero no se muestra porque su pool no tiene fondos.
 - **Inicio**:
-  - cuánto puedes pagar, con un anillo de margen y marcas en 120 % y 150 %;
+  - cuánto puedes pagar, con un medidor que dice el estado en palabras (Tranquilo · Cuidado · En mora) y cuánto puede caer el BTC;
   - acciones rápidas;
   - los 3 pasos para empezar;
   - la libreta, exportable a CSV.
 - **Pagar**: monto grande, notas rápidas y una vista previa de lo que revisarán los contratos (comisión, tope del mandato y margen después del pago).
 - **Cobrar**: QR con el logo de Fiado y link de cobro prellenado.
-- **Ahorrar**: depositar o retirar del pool, utilización y tus partes.
+- **Ahorrar**: depositar o retirar del pool, fondo prestado, tus partes y **dónde rinden los dólares** (Blend en vivo y tasas de Etherfuse).
 - **Más**:
-  - radar de mora (eventos `pay` del RPC) con el botón "Cobrar 50 %";
+  - radar de mora (eventos `pay` del RPC): cada libreta con su estado y cuánto aguanta, y el botón "Cobrar 50 %" cuando está en mora;
   - precio de Reflector contra el oráculo de Fiado;
   - idioma, tema y contratos.
-- **Relayer**: `npm run relayer` sincroniza el precio real y `npm run crash` lo baja 50 % para la demo.
+- **Relayer manual**: `npm run crash` baja el precio 50 % para la demo y `npm run relayer` lo devuelve al real (ambos con `override_price` del admin, que queda registrado).
 
 Los IDs se leen de `caatinga.artifacts.json`: tras un `ctg deploy`, la app apunta sola a los contratos nuevos.
 
-| Mercado USDC | ID |
-|---|---|
-| credit_pool_usdc | [CDNBQUAQ…](https://stellar.expert/explorer/testnet/contract/CDNBQUAQZRIGMWXIJLTGIS4J5WI37VLBOVLEU5FSGYNLNHOOWJ5JJO5E) |
-| libreta_usdc | [CADQXG7M…](https://stellar.expert/explorer/testnet/contract/CADQXG7MOEL6W2GCRULFI3HOQ6GE56XA2OMSSRV2KZOUZPZ5IPJNCBS4) |
-| yield_feed | [CATIEQF5H7JCWNZ6XJPK6PZ66WDAD7CUWL2TUHRZBKOFOAJTXWE5GADZ](https://stellar.expert/explorer/testnet/contract/CATIEQF5H7JCWNZ6XJPK6PZ66WDAD7CUWL2TUHRZBKOFOAJTXWE5GADZ) |
-| credit_pool_blend | [CAKI3GAA45EZPA6R4HMNN6SU7TLVNA5NBXDGN2C4LTQHL3NUPPYP5ZXO](https://stellar.expert/explorer/testnet/contract/CAKI3GAA45EZPA6R4HMNN6SU7TLVNA5NBXDGN2C4LTQHL3NUPPYP5ZXO) |
-| libreta_blend | [CBMK6MXY6LRD5BM74SZATMKWZRNF3NILCOUGYQP2ZLPIZNJVL4YH5EW2](https://stellar.expert/explorer/testnet/contract/CBMK6MXY6LRD5BM74SZATMKWZRNF3NILCOUGYQP2ZLPIZNJVL4YH5EW2) |
-| Reflector BTC/USD (externo) | [CCYOZJCO…](https://stellar.expert/explorer/testnet/contract/CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63) |

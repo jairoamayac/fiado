@@ -73,4 +73,4 @@ El brief de hackathon de Scout no encontró ningún contrato verificado de "BTC-
 | Documento de riesgos de composabilidad | `docs/risks.md` y la sección 5 de este documento |
 | Repo, diagrama y artefactos | README, `docs/architecture.md` y `caatinga.artifacts.json` |
 | Deploy reproducible y `ctg status` en testnet | `ctg deploy --force` + `ctg wire`; `docs/ctg-status-testnet.txt` |
-| Video ≤ 3 min y friction log | `video/fiado-demo.mp4` y `FRICTION_LOG.md` (14 filas) |
+| Video ≤ 3 min y friction log | Video de 2:51 (link en la entrega) y `FRICTION_LOG.md` (14 filas) |
