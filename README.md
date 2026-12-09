@@ -1,33 +1,76 @@
-# Fiado — la libreta de la tienda, en Soroban
+# Fiado — the corner-shop tab, on Stellar
 
-**Paga en dólares desde tu bitcoin sin venderlo.** Cada pago pide prestado exactamente lo que
-necesita, queda como una línea en tu libreta y obedece un mandato que hacen cumplir los contratos.
+**Pay in dollars. Keep your bitcoin.** Leave BTC as backing, pay any shop in dollars, and the payment goes on your tab. The shop is paid instantly by a savers' pool, and you repay whenever you want. The spending limits you set are enforced by the contracts, not by the app.
 
-Envío para el bounty *Multi-Contract & Composable DeFi* de Caatinga (GrantFox).
+Submission for the Caatinga (GrantFox) bounty **Multi-Contract & Composable DeFi**.
 
-- Idea completa: [docs/concept.md](docs/concept.md)
-- Diagrama y árboles de autorización: [docs/architecture.md](docs/architecture.md)
-- Riesgos (upgrades, reentrada, oráculo): [docs/risks.md](docs/risks.md)
-- Validación del problema, propuesta de valor, modelo de negocio y competencia (con Raven): [docs/validation.md](docs/validation.md)
-- Friction log: [FRICTION_LOG.md](FRICTION_LOG.md)
-
-## Seis contratos (11 instancias), todos se llaman entre sí
-
-| Contrato | Rol |
+| | |
 |---|---|
-| `test_token` ×2 | **tBTC** (colateral, faucet 0,01) y **fUSD** (dólar de la demo, faucet 1.000). **Ambos los emite Fiado**: son tokens de prueba sin respaldo |
-| `price_oracle` | Precio BTC/USD con marca de tiempo; un solo relayer; **cortacircuitos** de 30 % por actualización |
-| `yield_feed` | Tasas reales de los bonos de Etherfuse (CETES, TESOURO, USTRY), publicadas por el relayer |
-| `margin_guard` | Lee el oráculo; sí/no a nueva deuda (150 %), liquidable bajo 120 % |
-| `credit_pool` ×3 | Fondo de ahorradores; presta solo a su libreta; invierte lo ocioso en **Blend** (máx. 80 %); pausa de emergencia |
-| `libreta` ×3 | Colateral BTC, mandato (topes), pagos, estado de cuenta, repago y liquidación permisionless |
+| 🌐 **Live app** (testnet, no sign-up demo) | https://fiado.jairoamayac.workers.dev |
+| 🎬 **Demo video** (2:51, English) | [video/fiado-demo.mp4](video/fiado-demo.mp4) |
+| 🔁 **Price relayer** (Cloudflare Worker, live status) | https://fiado-relayer.jairoamayac.workers.dev |
+| 📜 **Contracts on testnet** | [Deployed contracts](#deployed-on-testnet) |
+| 🧾 **On-chain proof** | [Transactions](#on-chain-proof) |
 
-Tres mercados con el **mismo WASM**: fUSD (nuestro), USDC de Blend (con rendimiento en Blend) y USDC de Circle (desplegado, pool sin fondos).
-Detalle, diagrama y checklist de seguridad: [docs/architecture.md](docs/architecture.md).
+## Bounty checklist
 
-## Desplegado en testnet (2026-12-06)
+| Requirement | Where |
+|---|---|
+| ≥ 3 contracts with real cross-contract calls | 6 contracts, 11 instances. Flow: [docs/architecture.md](docs/architecture.md) |
+| `caatinga.config.ts` declaring deploy order and wiring | [caatinga.config.ts](caatinga.config.ts): `dependsOn` and 17 `postDeploy` hooks |
+| `ctg wire` | Re-runnable. All hooks are idempotent ([FRICTION_LOG.md #13](FRICTION_LOG.md)) |
+| Tests of cross-contract auth | 25 tests, see [Tests](#tests) |
+| Docs on composability risks | [docs/risks.md](docs/risks.md) |
+| Architecture diagram | [docs/architecture.md](docs/architecture.md) |
+| Artifacts file | [caatinga.artifacts.json](caatinga.artifacts.json) |
+| Reproducible deploy | [Reproduce it](#reproduce-it) and [scripts/demo.sh](scripts/demo.sh) |
+| `ctg status` on testnet | [docs/ctg-status-testnet.txt](docs/ctg-status-testnet.txt) |
+| Demo video ≤ 3 min | [video/fiado-demo.mp4](video/fiado-demo.mp4) |
+| Friction log | [FRICTION_LOG.md](FRICTION_LOG.md) (14 entries) |
 
-| Contrato | ID |
+Extra: the problem, value proposition, competitors and business model are validated with Raven in [docs/validation.md](docs/validation.md).
+
+The docs in `docs/` are written in Spanish. This README and the app are in English, and the app also speaks Spanish and Portuguese.
+
+## How a payment works
+
+One user signature, then a chain of real cross-contract calls:
+
+```
+user ──pay──▶ libreta ──check_borrow──▶ margin_guard ──lastprice──▶ price_oracle ◀── relayer ◀── Reflector
+                 │
+                 └──borrow──▶ credit_pool ──(if short: withdraw)──▶ Blend pool
+                                   │
+                                   └──transfer──▶ shop (dollars)
+```
+
+1. **`libreta`** checks your mandate: per-payment and daily caps.
+2. **`margin_guard`** reads the BTC price from **`price_oracle`** and refuses the payment if the price is stale or your backing would drop below 150 %.
+3. **`credit_pool`** lends exactly the amount to the shop. It accepts calls only from its wired libreta, through invoker auth.
+4. If the pool is short on cash, it pulls the difference back from **Blend** automatically.
+
+## Contracts
+
+| Contract | Instances | Role |
+|---|---|---|
+| `libreta` | 3 | BTC backing, mandate, payments, statement, repay, permissionless liquidation |
+| `credit_pool` | 3 | Savers' pool. Lends only to its libreta, supplies idle dollars to **Blend** (max 80 %), has an emergency pause |
+| `margin_guard` | 1 | 150 % to open debt, collectable below 120 % |
+| `price_oracle` | 1 | BTC/USD from Reflector via the relayer. **Circuit breaker**: refuses > 30 % jumps per update |
+| `yield_feed` | 1 | Real **Etherfuse** bond yields (CETES, TESOURO, USTRY), published by the relayer |
+| `test_token` | 2 | **tBTC** and **fUSD**: test tokens we mint, with no backing |
+
+Three markets run the **same WASM**; only the dollar token changes:
+
+| Market | Dollar | Status |
+|---|---|---|
+| fUSD | Our test dollar | Live in the app |
+| USDC · Blend | Blend's testnet USDC. Idle funds earn in Blend | Live in the app, 70 USDC supplied to Blend |
+| USDC · Circle | Circle's testnet USDC | Deployed and wired, pool not funded (hidden in the app) |
+
+## Deployed on testnet
+
+| Contract | ID |
 |---|---|
 | tbtc | [CCXP2NUXGZ5JUNZM5DQJGOKRUQ43IDYUMOYCKYK5GX3QDJ5Z2YY6I2LD](https://stellar.expert/explorer/testnet/contract/CCXP2NUXGZ5JUNZM5DQJGOKRUQ43IDYUMOYCKYK5GX3QDJ5Z2YY6I2LD) |
 | fusd | [CBUYNGLQRCDGLLEABOIG7D7KLVLEY3G7LPMFG5F4D5O6G45PVCBEHC4D](https://stellar.expert/explorer/testnet/contract/CBUYNGLQRCDGLLEABOIG7D7KLVLEY3G7LPMFG5F4D5O6G45PVCBEHC4D) |
@@ -40,104 +83,104 @@ Detalle, diagrama y checklist de seguridad: [docs/architecture.md](docs/architec
 | libreta_blend | [CBMK6MXY6LRD5BM74SZATMKWZRNF3NILCOUGYQP2ZLPIZNJVL4YH5EW2](https://stellar.expert/explorer/testnet/contract/CBMK6MXY6LRD5BM74SZATMKWZRNF3NILCOUGYQP2ZLPIZNJVL4YH5EW2) |
 | credit_pool_usdc | [CDNBQUAQZRIGMWXIJLTGIS4J5WI37VLBOVLEU5FSGYNLNHOOWJ5JJO5E](https://stellar.expert/explorer/testnet/contract/CDNBQUAQZRIGMWXIJLTGIS4J5WI37VLBOVLEU5FSGYNLNHOOWJ5JJO5E) |
 | libreta_usdc | [CADQXG7MOEL6W2GCRULFI3HOQ6GE56XA2OMSSRV2KZOUZPZ5IPJNCBS4](https://stellar.expert/explorer/testnet/contract/CADQXG7MOEL6W2GCRULFI3HOQ6GE56XA2OMSSRV2KZOUZPZ5IPJNCBS4) |
-| Reflector BTC/USD (externo) | [CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63](https://stellar.expert/explorer/testnet/contract/CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63) |
-| Blend pool TestnetV2 (externo) | [CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF](https://stellar.expert/explorer/testnet/contract/CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF) |
+| Reflector BTC/USD (external) | [CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63](https://stellar.expert/explorer/testnet/contract/CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63) |
+| Blend pool TestnetV2 (external) | [CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF](https://stellar.expert/explorer/testnet/contract/CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF) |
 
-Pago real ejecutado con `scripts/demo.sh`: 0,01 tBTC de colateral → pago de 25 fUSD a una tienda
-(comisión 0,125), firmado por un usuario nuevo en cada corrida. Salida de `ctg status`: [docs/ctg-status-testnet.txt](docs/ctg-status-testnet.txt).
-Decisiones de arquitectura (C4, ADR, escenarios de calidad): [docs/architecture-decisions.md](docs/architecture-decisions.md).
+All IDs come from [caatinga.artifacts.json](caatinga.artifacts.json). The app and the relayer import that file, so a redeploy needs no copied IDs.
 
-## Procedimiento limpio y reproducible
+## On-chain proof
 
-Requisitos: Node 22+, Rust con target `wasm32v1-none`, Stellar CLI ≥ 23.
+Real testnet transactions against the contracts above:
+
+| What | Transaction |
+|---|---|
+| A tab payment: `libreta.pay` → guard → oracle → pool → shop | [0d1311…bf0f](https://stellar.expert/explorer/testnet/tx/0d1311533ed1a81022e55c06f5472a4aba7021d7b0741a19f0dd4eea3936bf0f) |
+| The pool supplies idle USDC to Blend (`invest` → Blend `submit`) | [9d8408…0f60](https://stellar.expert/explorer/testnet/tx/9d84080fdb50a34a8baecc3184b261e13f8cb5d6ae969956e86b801f81e20f60) |
+| The relayer copies Reflector's BTC price (`set_price`) | [07f96a…9ba9](https://stellar.expert/explorer/testnet/tx/07f96a359e7027836b3b41ce452cdba403bcf83a76b3b0b332beee9c55b49ba9) |
+| The relayer publishes an Etherfuse yield (`set_rate`) | [35117e…f4c5](https://stellar.expert/explorer/testnet/tx/35117e0140eee2a351a4b1f07043cf804879bc3de6117634bd9fe49b2f28f4c5) |
+
+Live state you can check yourself:
+- The relayer's status (price and freshness): https://fiado-relayer.jairoamayac.workers.dev
+- The pool's position in Blend: run `stellar contract invoke --id CAKI3GAA45EZPA6R4HMNN6SU7TLVNA5NBXDGN2C4LTQHL3NUPPYP5ZXO --network testnet --source <any> --send=no -- invested`. It returns ~70 USDC plus the interest earned since it was supplied.
+- `ctg status` output: [docs/ctg-status-testnet.txt](docs/ctg-status-testnet.txt)
+
+## Tests
+
+`cargo test` runs **25 tests**, all passing. The cross-contract authorization tests use explicit auth trees, not `mock_all_auths`.
+
+| Test | What it proves |
+|---|---|
+| [`pay_works_with_an_explicit_auth_tree_and_fails_for_a_stranger`](contracts/libreta/src/test.rs#L93) | One user signature covers the whole payment, and a stranger's signature fails |
+| [`repay_needs_the_payer_to_authorize_the_nested_token_transfer`](contracts/libreta/src/test.rs#L127) | Non-root auth: without the nested `transfer` in the auth tree, repay fails |
+| [`stranger_cannot_borrow_and_borrower_is_write_once`](contracts/credit_pool/src/lib.rs#L354) | Only the wired libreta can borrow. `set_borrower` cannot be redirected, and re-running it is a no-op |
+| [`guard_refuses_payments_when_btc_falls`](contracts/libreta/src/test.rs#L196) | The guard blocks new debt when the backing is short |
+| [`liquidation_is_permissionless_bounded_and_pays_a_bonus`](contracts/libreta/src/test.rs#L221) | Anyone can collect below 120 %, at most 50 % per call, with a bonus |
+| [Re-entrancy test](contracts/libreta/src/test.rs#L259) | A hostile guard calling back into the libreta is rejected by the host |
+| [`idle_dollars_earn_in_blend_and_come_back_for_payments`](contracts/credit_pool/src/lib.rs#L435) | Supply to Blend, then a payment pulls the shortfall back |
+| [`at_most_80_percent_goes_to_blend`](contracts/credit_pool/src/lib.rs#L477) | The investment cap is enforced |
+| [`pause_stops_new_credit_but_never_blocks_exits`](contracts/credit_pool/src/lib.rs#L489) | The emergency pause stops new credit but never withdrawals; only the admin can pause |
+| [`a_broken_blend_does_not_brick_the_pool`](contracts/credit_pool/src/lib.rs#L506) | If Blend fails, payments and withdrawals keep working (`try_` calls) |
+| [`benchmark_reads_the_etherfuse_feed`](contracts/credit_pool/src/lib.rs#L523) | The pool reads Etherfuse yields cross-contract |
+| [`circuit_breaker_refuses_manipulated_jumps`](contracts/price_oracle/src/lib.rs#L132) | A 100x price print is refused; only a logged admin override can force a move |
+
+## Security
+
+Hardened after a Raven review against the Stellar smart-contract security checklist and real incidents (details in [docs/risks.md](docs/risks.md) and [docs/validation.md](docs/validation.md)):
+
+- **Oracle manipulation.** In the Feb-2026 USTRY/Reflector case, ~$10M was borrowed against a 100x price. Fiado's oracle refuses jumps above 30 % per update.
+- **Dependency failure.** The Aug-2026 Comet incident forced Blend v2's backstop wind-down. Fiado reads Blend with `try_` calls, so a frozen Blend cannot block payments or withdrawals.
+- **Storage rent.** All live state extends its TTL to 30 days on every use.
+- **Emergency pause.** `credit_pool.set_paused` stops new credit; exits are never blocked.
+- **Contracts are immutable.** There is no upgrade key. A fix means a new deploy with `ctg deploy`.
+
+## Reproduce it
+
+Requirements: Node 22+, Rust with the `wasm32v1-none` target, Stellar CLI ≥ 23.
 
 ```bash
 npm install
 npx ctg doctor
 stellar keys generate fiado-admin --network testnet --fund
-cargo test                                   # 25 tests
+cargo test                                                   # 25 tests
 npx ctg build
-npx ctg deploy --network testnet --source fiado-admin   # despliega el grafo en orden y corre postDeploy
-npx ctg wire --network testnet --source fiado-admin     # re-ejecuta el cableado (idempotente)
-curl -X POST https://fiado-relayer.jairoamayac.workers.dev/sync          # primer precio real
-curl -X POST https://fiado-relayer.jairoamayac.workers.dev/sync-yields   # tasas de Etherfuse
-npm run extend                               # prepaga la renta (issue #359)
+npx ctg deploy --network testnet --source fiado-admin       # deploys the graph in order and runs postDeploy
+npx ctg wire --network testnet --source fiado-admin         # re-runs the wiring (idempotent)
+curl -X POST https://fiado-relayer.jairoamayac.workers.dev/sync          # first real BTC price
+curl -X POST https://fiado-relayer.jairoamayac.workers.dev/sync-yields   # Etherfuse yields
+npm run extend                                               # prepays storage rent (Caatinga #359)
 npx ctg status --network testnet
-bash scripts/demo.sh                         # usuario nuevo → faucet → depósito → mandato → pago → libreta (se detiene ante el primer error)
+bash scripts/demo.sh                                         # fresh user → faucet → deposit → mandate → pay → statement
 ```
 
-`caatinga.artifacts.json` guarda `contractId` y `wasmHash` por red y se versiona en Git:
-nadie copia IDs a mano.
+[`scripts/demo.sh`](scripts/demo.sh) creates and funds a new user on every run and stops at the first failing step.
 
-## Tests (`cargo test`)
+## App
 
-Autorización entre contratos sin `mock_all_auths`:
-- `pay_works_with_an_explicit_auth_tree_and_fails_for_a_stranger`
-- `repay_needs_the_payer_to_authorize_the_nested_token_transfer`
-- `stranger_cannot_borrow_and_borrower_is_write_once` (pool)
-- `only_relayer_can_set_price` (oráculo)
+**TypeScript + React + Tailwind v4 + shadcn/ui**, mobile-first, in **English, Spanish and Portuguese**.
 
-Lógica y seguridad: topes del mandato con reinicio diario, margen que bloquea pagos cuando cae
-el bitcoin, precio viejo, retiro que rompería el margen, liquidación con close factor y bono,
-comisión para ahorradores, y reentrada rechazada por el host desde un guardián hostil.
-
-Integraciones y lecciones de incidentes reales (25 tests en total):
-- `idle_dollars_earn_in_blend_and_come_back_for_payments`, `at_most_80_percent_goes_to_blend`, `a_broken_blend_does_not_brick_the_pool`, `only_admin_moves_money_into_blend` (Blend)
-- `benchmark_reads_the_etherfuse_feed`, `only_relayer_sets_rates` (Etherfuse)
-- `circuit_breaker_refuses_manipulated_jumps` (oráculo, tras el ataque USTRY/Reflector)
-- `pause_stops_new_credit_but_never_blocks_exits` (pausa de emergencia)
-
-## Prior art (validado con Raven, 2026-12-01)
-
-No somos los primeros en "gastar sin vender" en Stellar: existen **Vants** (Ideatón Stellar Chile,
-idea sin repo), **Lumen Later** (BNPL sobre Soroban, live) y guardas de gasto para agentes
-(**SpendGuard**, **StellarGuard**). Fiado no reclama la idea: su aporte es la **composición**
-(guardián, oráculo, pool y libreta separados, cableados por Caatinga) y el formato de libreta
-por pago, con mandato on-chain.
-
-## App web (`web/`)
-
-**En vivo:** https://fiado.jairoamayac.workers.dev (Cloudflare Workers, testnet)
-
-**Demo en 1 minuto, sin registro:** "Probar la demo" crea una wallet de prueba en tu navegador (llave local, fondeada con Friendbot). Luego 3 botones:
-1. pedir 0,01 tBTC;
-2. dejarlo de respaldo con topes de $50 por pago y $100 al día;
-3. pagar $25 al Café Demo.
-
-Al final ves el recibo y una animación de las llamadas entre contratos: libreta → guardián → oráculo → pool → tienda.
-
-**Relayer de precio (Worker con cron):** https://fiado-relayer.jairoamayac.workers.dev
-- Cada 5 minutos copia BTC/USD de Reflector al oráculo de Fiado; cada hora, las tasas de Etherfuse a `yield_feed`.
-- Firma con una llave dedicada (`fiado-relayer`) que solo puede llamar a `set_price` y `set_rate`.
-- `GET /` devuelve la frescura del precio; `POST /sync` y `POST /sync-yields` fuerzan una sincronización.
+- **No sign-up demo:** "Try the demo" creates a test wallet in your browser, then takes 3 taps: get test bitcoin, use it as backing (limits $50 per payment / $100 a day), and pay $25 to a café. The receipt animates every contract call.
+- **Sign in** with email or Google (Privy embedded Stellar wallet), or with Freighter, xBull, Lobstr and others via Stellar Wallets Kit.
+- **Screens:**
+  - **Home:** how much you can pay, and a gauge with the state in words: "Healthy · can drop −93 % BTC".
+  - **Pay** and **Get paid (QR)**.
+  - **Save:** the pool, plus where the dollars earn: Blend live and Etherfuse yields.
+  - **More:** past-due radar, price source and themes.
+- **Relayer** ([relayer/](relayer/)): a Cloudflare Worker cron with its own key. It can only publish prices (every 5 min) and yields (hourly).
 
 ```bash
 npm run web                      # http://localhost:5174
 npm --prefix web run deploy      # build + wrangler deploy
+npm run crash                    # demo: BTC −50 % (admin override, logged on-chain)
+npm run relayer                  # back to Reflector's real price
 ```
 
-App móvil (PWA) en **TypeScript + React + Tailwind v4 + shadcn/ui**, en **español, portugués e inglés**.
+## Prior art and positioning
 
-- **Identidad propia, "Cuaderno y sats"**: papel de libreta con renglones y margen rojo, naranja bitcoin, menta dólar y azul renglón. Las entradas de la libreta van con letra manuscrita (Caveat). Tiene un set de iconos de línea propios y otro de ilustraciones "clay" en SVG (libreta, moneda ₿, moneda $, escudo, alcancía, tienda, martillo, gráfico). Todo está en `web/src/brand/`.
-- **Cuatro temas**: Cuaderno, Noche, Sats y Menta.
-- **Entrar con email o Google (Privy)**: crea una wallet Stellar embebida, sin extensión, y firma el hash de la transacción con ed25519 (`useSignRawHash`). Friendbot fondea la cuenta sola.
-- **O con tu wallet**, vía Stellar Wallets Kit: Freighter, xBull, Albedo, Lobstr, Hana, Rabet, Ledger…
-- **Integración con Blend (real, en testnet)**: el mercado **USDC · Blend** usa el USDC de testnet de Blend. El `credit_pool` deposita los dólares que no presta en el pool `TestnetV2` de Blend (`submit` con `request_type` 0) y los retira solo cuando un pago o un retiro los necesita (`ensure_liquid`). El préstamo de Blend se lleva la transferencia con `authorize_as_current_contract`, porque esa llamada va un nivel por debajo del pool. `total_assets` suma lo invertido: `b_tokens × b_rate`, leído de Blend.
-- **Integración con Etherfuse (tasas reales en cadena)**: el contrato `yield_feed` guarda el rendimiento actual de los Stablebonds **CETES, TESOURO y USTRY**. El Worker relayer lo copia cada hora de la API pública de Etherfuse (`api.etherfuse.com/lookup/bonds/cost`, campo `current_basis_points`). Cada pool lo lee con una llamada entre contratos (`benchmark`). En testnet no se compran bonos: es la tasa de referencia contra la que se compara Blend.
-- **Mercados en la app**: **fUSD**, un dólar de prueba que emitimos nosotros (etiqueta "NUESTRO"), y **USDC de Blend**, que **no es nuestro** (etiqueta "EXTERNO"). El mercado de USDC de Circle usa el mismo código y está desplegado, pero no se muestra porque su pool no tiene fondos.
-- **Inicio**:
-  - cuánto puedes pagar, con un medidor que dice el estado en palabras (Tranquilo · Cuidado · En mora) y cuánto puede caer el BTC;
-  - acciones rápidas;
-  - los 3 pasos para empezar;
-  - la libreta, exportable a CSV.
-- **Pagar**: monto grande, notas rápidas y una vista previa de lo que revisarán los contratos (comisión, tope del mandato y margen después del pago).
-- **Cobrar**: QR con el logo de Fiado y link de cobro prellenado.
-- **Ahorrar**: depositar o retirar del pool, fondo prestado, tus partes y **dónde rinden los dólares** (Blend en vivo y tasas de Etherfuse).
-- **Más**:
-  - radar de mora (eventos `pay` del RPC): cada libreta con su estado y cuánto aguanta, y el botón "Cobrar 50 %" cuando está en mora;
-  - precio de Reflector contra el oráculo de Fiado;
-  - idioma, tema y contratos.
-- **Relayer manual**: `npm run crash` baja el precio 50 % para la demo y `npm run relayer` lo devuelve al real (ambos con `override_price` del admin, que queda registrado).
+Checked with Raven (Scout, Lumen Loop):
+- **Writz** does BTC lending with a light client.
+- **Lendoor** does uncollateralized LATAM credit (SCF #45).
+- **Lumen Later** is BNPL on Soroban.
 
-Los IDs se leen de `caatinga.artifacts.json`: tras un `ctg deploy`, la app apunta sola a los contratos nuevos.
+No record shows a BTC-backed tab for paying shops. Fiado does not claim the idea of "spend without selling". Its contribution is the **composition**: separate guard, oracle, pool and libreta contracts, wired by Caatinga and plugged into Reflector, Blend and Etherfuse, with an on-chain mandate per payment. See [docs/validation.md](docs/validation.md).
 
+**Test assets only** (tBTC, fUSD, testnet USDC). No real funds.
