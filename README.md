@@ -1,3 +1,14 @@
+<p align="center"><img src="docs/img/hero.png" alt="Fiado — Pay in dollars. Keep your bitcoin." width="820"></p>
+
+<p align="center">
+  <img alt="Stellar testnet" src="https://img.shields.io/badge/Stellar-testnet-7d00ff">
+  <img alt="Soroban" src="https://img.shields.io/badge/Soroban-SDK%2027-f7931a">
+  <img alt="Caatinga" src="https://img.shields.io/badge/deployed%20with-Caatinga%203.14-1fa971">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-25%20passing-1fa971">
+  <img alt="Contracts" src="https://img.shields.io/badge/contracts-6%20(11%20instances)-16161d">
+  <img alt="Languages" src="https://img.shields.io/badge/app-EN%20%C2%B7%20ES%20%C2%B7%20PT-3e6fe0">
+</p>
+
 # Fiado — the corner-shop tab, on Stellar
 
 **Pay in dollars. Keep your bitcoin.** Leave BTC as backing, pay any shop in dollars, and the payment goes on your tab. The shop is paid instantly by a savers' pool, and you repay whenever you want. The spending limits you set are enforced by the contracts, not by the app.
@@ -8,10 +19,26 @@ Submission for the Caatinga (GrantFox) bounty **Multi-Contract & Composable DeFi
 |---|---|
 | 🌐 **Live app** (testnet, no sign-up demo) | https://fiado.jairoamayac.workers.dev |
 | 🎬 **Demo video** (2:51, English) | [video/fiado-demo.mp4](video/fiado-demo.mp4) |
-| 🔁 **Price relayer** (Cloudflare Worker, live status) | https://fiado-relayer.jairoamayac.workers.dev |
+| 🛠️ **Caatinga friction log** | **[FRICTION_LOG.md](FRICTION_LOG.md)**: 19 issues with steps, impact, workaround and timings |
 | 📜 **Contracts on testnet** | [Deployed contracts](#deployed-on-testnet) |
 | 🧾 **On-chain proof** | [Transactions](#on-chain-proof) |
-| 🛠️ **Caatinga friction log** | [FRICTION_LOG.md](FRICTION_LOG.md): 19 issues, timings and repro steps |
+| 🔁 **Price relayer** (Cloudflare Worker, live status) | https://fiado-relayer.jairoamayac.workers.dev |
+
+## 🛠️ Caatinga friction log
+
+> **We logged every problem we hit with Caatinga while building this project:** bugs, documentation gaps, slow or noisy commands, and design limits of the wiring model. Each entry has steps to reproduce, expected vs. actual behaviour, impact, the workaround we used and a concrete suggestion. Full log: **[FRICTION_LOG.md](FRICTION_LOG.md)**.
+
+**19 issues:** 5 high · 7 medium · 7 low, plus what worked well. The most important ones:
+
+| | Issue | What happened |
+|---|---|---|
+| 🔴 | **#356 alias resolution** | `C…` IDs, literal addresses, Symbols and integers in `postDeploy` and `ctg invoke` are treated as identity aliases, leaving the deploy half-wired. We escape with `\\` |
+| 🔴 | **`ctg wire` re-runs every hook** | Side-effect hooks run again on each wire: every `ctg wire` mints and deposits another 5,000 fUSD |
+| 🔴 | **Write-once wiring vs. re-runs** | A write-once `set_borrower` broke the second `ctg wire`. We made the contract idempotent and redeployed |
+| 🟠 | **One fix = redeploy everything** | Hardening 2 contracts meant `--force` on all 11, with new IDs everywhere. Happened 3 times |
+| 🟠 | **Single-contract deploy skips hooks** | `ctg deploy <contract>` never runs that contract's `postDeploy` wiring |
+| 🟡 | **Measured: `ctg build` 5.0 s vs `cargo` 0.6 s** | Builds once per instance (11) instead of once per crate (6) |
+| 🟡 | **`ctg status` noise** | 88 of its 104 output lines are the same binding warning |
 
 ## Bounty checklist
 
@@ -27,7 +54,7 @@ Submission for the Caatinga (GrantFox) bounty **Multi-Contract & Composable DeFi
 | Reproducible deploy | [Reproduce it](#reproduce-it) and [scripts/demo.sh](scripts/demo.sh) |
 | `ctg status` on testnet | [docs/ctg-status-testnet.txt](docs/ctg-status-testnet.txt) |
 | Demo video ≤ 3 min | [video/fiado-demo.mp4](video/fiado-demo.mp4) |
-| **Caatinga friction log** | **[FRICTION_LOG.md](FRICTION_LOG.md)**: 19 issues (bugs, docs, performance with timings) plus what worked well |
+| **Caatinga friction log** | ✅ **[FRICTION_LOG.md](FRICTION_LOG.md)**: 19 issues (bugs, docs, performance with timings) plus what worked well. [Highlights above](#️-caatinga-friction-log) |
 
 Extra: the problem, value proposition, competitors and business model are validated with Raven in [docs/validation.md](docs/validation.md).
 
@@ -49,6 +76,11 @@ user ──pay──▶ libreta ──check_borrow──▶ margin_guard ──l
 2. **`margin_guard`** reads the BTC price from **`price_oracle`** and refuses the payment if the price is stale or your backing would drop below 150 %.
 3. **`credit_pool`** lends exactly the amount to the shop. It accepts calls only from its wired libreta, through invoker auth.
 4. If the pool is short on cash, it pulls the difference back from **Blend** automatically.
+
+## Screens
+
+<p align="center"><img src="docs/img/screens.png" alt="No sign-up demo, payment receipt with every contract call, and where the dollars earn (Blend and Etherfuse)" width="760"></p>
+<p align="center"><sub>No sign-up demo · receipt with every contract call · idle dollars earning in Blend, Etherfuse yields on-chain</sub></p>
 
 ## Contracts
 
