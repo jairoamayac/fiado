@@ -26,7 +26,7 @@ El "fiado" (comprar a crédito anotado en la libreta de la tienda del barrio) ya
 **Qué es real hoy en testnet:**
 - El precio del BTC (Reflector).
 - El rendimiento de Blend: el pool deposita y retira; el 2026-12-06 ganó 0,0163 USDC en horas.
-- Las tasas de Etherfuse: CETES 5,34 %, TESOURO 11,88 % y USTRY 3,55 %, publicadas on-chain por el relayer.
+- Las tasas de Etherfuse, publicadas on-chain por el relayer y actualizadas cada hora: CETES 5,34 %, TESOURO 11,88 % y USTRY 3,55 % al 2026-12-06 (TESOURO 11,86 % y USTRY 3,47 % al 2026-12-11).
 
 **Qué es de prueba:** tBTC y fUSD, ambos emitidos por nosotros.
 
