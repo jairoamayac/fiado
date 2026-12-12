@@ -36,6 +36,7 @@ export function More() {
         </Card>
       )}
 
+      <Integrations />
       <Radar />
       <Price />
 
@@ -142,6 +143,49 @@ function Price() {
         <div className="rounded-2xl bg-sats-tint p-2.5"><Label className="text-[11px] m-0">{t("our_oracle")}</Label><p className="num text-[17px]">{usd(btcUsd)}</p><p className="text-[11px] text-ink-soft">{t("updated_ago", { t: ago(s.price?.timestamp) })}</p></div>
         <div className={cn("rounded-2xl p-2.5", Math.abs(diff) < 2 ? "bg-dolar-tint" : "bg-margen-tint")}><Label className="text-[11px] m-0">{t("diff")}</Label><p className="num text-[17px]">{pct(diff, lang, 1)}</p><p className="text-[11px] text-ink-soft">{Math.abs(diff) < 2 ? t("in_sync") : t("crash_demo")}</p></div>
       </div>
+    </Card>
+  );
+}
+
+/* ------------------------------------------------------------------ integrations */
+const INT = {
+  es: { title: "Integraciones", items: [
+    ["reflector", "Reflector", "Precio real del bitcoin", "En cadena"],
+    ["blend", "Blend", "Lo que el fondo no presta rinde aquí", "En cadena"],
+    ["etherfuse", "Etherfuse", "Tasas de bonos CETES · TESOURO · USTRY", "En cadena"],
+    ["truway", "Truway", "Contabilidad: libro diario y Proof of Spend", "Exportación"],
+  ] },
+  pt: { title: "Integrações", items: [
+    ["reflector", "Reflector", "Preço real do bitcoin", "On-chain"],
+    ["blend", "Blend", "O que o fundo não empresta rende aqui", "On-chain"],
+    ["etherfuse", "Etherfuse", "Taxas de títulos CETES · TESOURO · USTRY", "On-chain"],
+    ["truway", "Truway", "Contabilidade: livro diário e Proof of Spend", "Exportação"],
+  ] },
+  en: { title: "Integrations", items: [
+    ["reflector", "Reflector", "Real bitcoin price", "On-chain"],
+    ["blend", "Blend", "What the pool doesn't lend earns here", "On-chain"],
+    ["etherfuse", "Etherfuse", "Bond yields CETES · TESOURO · USTRY", "On-chain"],
+    ["truway", "Truway", "Accounting: journal and Proof of Spend", "Export"],
+  ] },
+} as const;
+const LOGO: Record<string, string> = { reflector: "/brand/chart.webp", blend: "/brand/blend.svg", etherfuse: "/brand/etherfuse.svg", truway: "/brand/truway.svg" };
+
+function Integrations() {
+  const { lang } = useI18n();
+  const c = INT[lang as keyof typeof INT] ?? INT.es;
+  return (
+    <Card className="space-y-2.5">
+      <p className="font-semibold text-[17px]">{c.title}</p>
+      {c.items.map(([id, name, what, how]) => (
+        <div key={id} className="flex items-center gap-3 rounded-2xl bg-paper-2 px-3 py-2.5">
+          <img src={LOGO[id]} alt="" className="size-9 rounded-xl bg-white p-1.5 object-contain" />
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold text-[15px]">{name}</p>
+            <p className="text-[12px] text-ink-soft">{what}</p>
+          </div>
+          <span className="text-[10px] font-bold uppercase tracking-wide text-dolar">{how}</span>
+        </div>
+      ))}
     </Card>
   );
 }

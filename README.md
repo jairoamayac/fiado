@@ -6,6 +6,7 @@
   <img alt="Caatinga" src="https://img.shields.io/badge/deployed%20with-Caatinga%203.14-1fa971">
   <img alt="Tests" src="https://img.shields.io/badge/tests-25%20passing-1fa971">
   <img alt="Contracts" src="https://img.shields.io/badge/contracts-6%20(11%20instances)-16161d">
+  <img alt="Integrations" src="https://img.shields.io/badge/integrations-Reflector%20%C2%B7%20Blend%20%C2%B7%20Etherfuse%20%C2%B7%20Truway-1e42d8">
   <img alt="Languages" src="https://img.shields.io/badge/app-EN%20%C2%B7%20ES%20%C2%B7%20PT-3e6fe0">
 </p>
 
@@ -81,6 +82,17 @@ user ──pay──▶ libreta ──check_borrow──▶ margin_guard ──l
 
 <p align="center"><img src="docs/img/screens.png" alt="No sign-up demo, payment receipt with every contract call, and where the dollars earn (Blend and Etherfuse)" width="760"></p>
 <p align="center"><sub>No sign-up demo · receipt with every contract call · idle dollars earning in Blend, Etherfuse yields on-chain</sub></p>
+
+## Integrations
+
+| Integration | What Fiado uses it for | How |
+|---|---|---|
+| **[Reflector](https://reflector.network)** | Real BTC/USD price | On-chain: relayer → `price_oracle` (circuit breaker) |
+| **[Blend](https://blend.capital)** | Idle pool dollars earn interest | On-chain: `credit_pool` → Blend `submit` / `get_positions` |
+| **[Etherfuse](https://etherfuse.com)** | Bond yields (CETES, TESOURO, USTRY) as a benchmark | On-chain: relayer → `yield_feed` → `credit_pool.benchmark` |
+| **[Truway](https://truway.xyz)** | Automatic accounting for the shop and the customer | App: journal (*libro diario*) of credit sales and Proof of Spend (`proof-of-spend/1`) export. See [docs/truway.md](docs/truway.md) |
+
+Plus Privy and Stellar Wallets Kit for sign-in, and Cloudflare Workers for the app and the relayer.
 
 ## Contracts
 
@@ -222,6 +234,6 @@ Checked with Raven (Scout, Lumen Loop):
 - **Lendoor** does uncollateralized LATAM credit (SCF #45).
 - **Lumen Later** is BNPL on Soroban.
 
-No record shows a BTC-backed tab for paying shops. Fiado does not claim the idea of "spend without selling". Its contribution is the **composition**: separate guard, oracle, pool and libreta contracts, wired by Caatinga and plugged into Reflector, Blend and Etherfuse, with an on-chain mandate per payment. See [docs/validation.md](docs/validation.md).
+No record shows a BTC-backed tab for paying shops. Fiado does not claim the idea of "spend without selling". Its contribution is the **composition**: separate guard, oracle, pool and libreta contracts, wired by Caatinga and plugged into Reflector, Blend, Etherfuse and Truway, with an on-chain mandate per payment. See [docs/validation.md](docs/validation.md).
 
 **Test assets only** (tBTC, fUSD, testnet USDC). No real funds.
