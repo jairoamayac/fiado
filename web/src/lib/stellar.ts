@@ -112,6 +112,30 @@ export async function recentBorrowers(libreta: string): Promise<string[]> {
   return [...set];
 }
 
+export type Sale = { customer: string; amount: bigint; ts: number; tx: string };
+/** Sales a shop made on credit through Fiado: `pay(user, payee=shop)` events of a libreta. */
+export async function salesTo(libreta: string, shop: string): Promise<Sale[]> {
+  const { sequence } = await server.getLatestLedger();
+  const filters: S.rpc.Api.EventFilter[] = [{ type: "contract", contractIds: [libreta] }];
+  let res = await server.getEvents({ startLedger: Math.max(sequence - 17000, 1), filters, limit: 200 });
+  const events = [...res.events];
+  for (let i = 0; i < 25 && res.cursor; i++) {
+    const ledger = Number(BigInt(res.cursor.split("-")[0]) >> 32n);
+    if (ledger >= sequence) break;
+    res = await server.getEvents({ cursor: res.cursor, filters, limit: 200 });
+    events.push(...res.events);
+  }
+  const out: Sale[] = [];
+  for (const e of events) {
+    try {
+      const [name, user, payee] = e.topic.map((t) => S.scValToNative(t));
+      if (name !== "pay" || payee !== shop) continue;
+      out.push({ customer: String(user), amount: BigInt(S.scValToNative(e.value)), ts: Date.parse(e.ledgerClosedAt) / 1000, tx: e.txHash });
+    } catch {}
+  }
+  return out.sort((a, b) => b.ts - a.ts);
+}
+
 // Contract error codes -> Spanish. The first `Error(Contract, #N)` in the diagnostics is the root cause.
 const CODES: Record<string, Record<number, string>> = {
   libreta: { 1: "monto inválido", 2: "primero fija tu mandato", 3: "supera tu tope por pago", 4: "supera tu tope diario", 5: "esa libreta no está en mora", 6: "máximo 50 % de la deuda por cobro", 7: "colateral insuficiente", 8: "comisión inválida" },

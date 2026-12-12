@@ -76,3 +76,44 @@ export async function downloadProofOfSpend(lines: Line[], ctx: { libreta: string
   a.download = "fiado-proof-of-spend.json";
   a.click();
 }
+
+/* ------------------------------------------------------------------ shop side: sales on credit
+ * Truway 2.0 is an automatic accountant for businesses: every charge, expense and payment lands
+ * against the budget with its proof, and the books build themselves. Businesses that sell on
+ * credit want to know who owes, how much and since when. With Fiado the shop is paid in full at
+ * the moment of sale (the savers' pool lends to the customer), so for the shop's books a Fiado
+ * sale is a cash sale, and the credit risk sits with the pool.
+ *
+ * This export is a journal (libro diario) in the shape Proof of Spend's "general ledger" section
+ * describes: one entry per sale, debit and credit with account codes, and the on-chain proof.
+ * Accounts default to Colombia's PUC (chart CO_PUC); the business maps them in Truway.
+ */
+import type { Sale } from "./stellar";
+
+export const PUC = {
+  cash: { code: "1110", name: "Bancos (fondos disponibles)" },
+  sales: { code: "4135", name: "Comercio al por mayor y al por menor" },
+} as const;
+
+export function journalCsv(sales: Sale[], ctx: { shop: string; currency: string; libreta: string }) {
+  const n = (x: bigint) => (Number(x) / 1e7).toFixed(2);
+  const rows = [
+    "entry,date,chart,account,account_name,debit,credit,currency,description,customer,proof_url",
+  ];
+  sales.slice().reverse().forEach((s, i) => {
+    const date = new Date(s.ts * 1000).toISOString().slice(0, 10);
+    const proof = `https://stellar.expert/explorer/testnet/tx/${s.tx}`;
+    const desc = "Venta a credito Fiado (pagada al instante por el fondo)";
+    const cust = `${s.customer.slice(0, 5)}…${s.customer.slice(-4)}`;
+    rows.push([i + 1, date, "CO_PUC", PUC.cash.code, PUC.cash.name, n(s.amount), "0.00", ctx.currency, desc, cust, proof].join(","));
+    rows.push([i + 1, date, "CO_PUC", PUC.sales.code, PUC.sales.name, "0.00", n(s.amount), ctx.currency, desc, cust, proof].join(","));
+  });
+  return rows.join("\n");
+}
+
+export function downloadJournal(sales: Sale[], ctx: { shop: string; currency: string; libreta: string }) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([journalCsv(sales, ctx)], { type: "text/csv" }));
+  a.download = "fiado-libro-diario-truway.csv";
+  a.click();
+}

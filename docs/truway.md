@@ -4,9 +4,32 @@ Fiado is built by the **Truway** team (Truway-Devteam).
 
 [Truway](https://truway.xyz) traces how funds are budgeted, distributed and spent down to the last mile. Its open standard, **Proof of Spend** (`proof-of-spend/1`), records on Stellar what each payment bought. Specification and reference contract: [truway-xyz/soroban-contracts](https://github.com/truway-xyz/soroban-contracts).
 
+## Why it fits
+
+Truway 2.0 is an **automatic accountant** for businesses and institutions. Every charge, expense and payment lands against the budget with its proof and a second approval, the books build themselves, and payments settle on Stellar without the user ever seeing blockchain.
+
+Many of the businesses Truway serves **sell on credit**, and one of their pains is credit control: who owes, how much, and since when. That is exactly the problem Fiado solves at the counter:
+- the customer pays with their tab;
+- the business is paid in full at the moment of sale;
+- the savers' pool carries the credit.
+
 ## What is in Fiado today
 
-**Truway export** ([`web/src/lib/truway.ts`](../web/src/lib/truway.ts)): the libreta's statement can be downloaded in Proof of Spend shape. The **Truway** button sits next to "Export CSV" on Home.
+### 1. Shop side: sales on credit, ready for Truway's books
+
+On the **Get paid** screen, the shop sees **Sales on credit**: each customer who paid with their tab, the amount and the date, with a link to the on-chain proof. These are read from the libreta's `pay` events, through [`salesTo`](../web/src/lib/stellar.ts).
+
+**Journal (Truway)** downloads a *libro diario* CSV, in the shape Proof of Spend's general-ledger section describes. Each sale becomes one entry:
+- debit `1110` *Bancos*;
+- credit `4135` *Comercio*;
+- chart `CO_PUC`, the default; the business remaps it in Truway;
+- the proof URL of the transaction.
+
+For the shop's books, a Fiado sale is a **cash sale**: the receivable and its risk sit with Fiado's pool, not with the shop.
+
+### 2. Customer side: the tab in Proof of Spend shape
+
+The customer's export ([`web/src/lib/truway.ts`](../web/src/lib/truway.ts)): the libreta's statement can be downloaded in Proof of Spend shape. The **Truway** button sits next to "Export CSV" on Home.
 
 Each libreta line becomes a `payment_executed` record with these fields:
 

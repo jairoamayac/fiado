@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { useI18n, locale } from "@/lib/i18n";
 import { useFiado } from "@/lib/fiado";
 import { useWallet } from "@/lib/wallet";
-import { fmt, short, toUnits, v, safeRead, IDS, BLEND_POOL, BLEND_USDC } from "@/lib/stellar";
+import { fmt, short, toUnits, v, safeRead, IDS, BLEND_POOL, BLEND_USDC, salesTo, type Sale } from "@/lib/stellar";
+import { downloadJournal } from "@/lib/truway";
 import { ClayShop, ClayPiggy, IconCopy, IconGuard, IconArrow } from "@/brand/icons";
 import { LogoMark } from "@/brand/Logo";
 import { Card, Screen, Title, Field, Label, Chips, Stat, cushionText } from "./kit";
@@ -163,7 +164,55 @@ export function Collect() {
           <span className="num text-[20px]">{fmt(got, 2, locale(lang))} <span className="text-[12px] font-semibold opacity-60">{M.symbol}</span></span>
         </Card>
       )}
+      {valid && <CreditSales shop={to} />}
     </Screen>
+  );
+}
+
+const ST = {
+  es: { title: "Ventas a crédito", sub: "Tus clientes pagaron con su libreta: tú ya recibiste el dinero; ellos le deben al fondo.", none: "Aún no hay ventas a crédito.", export: "Libro diario (Truway)", total: "Total vendido a crédito" },
+  pt: { title: "Vendas a prazo", sub: "Seus clientes pagaram com a caderneta: você já recebeu; eles devem ao fundo.", none: "Ainda não há vendas a prazo.", export: "Livro diário (Truway)", total: "Total vendido a prazo" },
+  en: { title: "Sales on credit", sub: "Your customers paid with their tab: you already got the money; they owe the pool.", none: "No credit sales yet.", export: "Journal (Truway)", total: "Sold on credit" },
+} as const;
+
+/** Shop side: who bought on credit, how much and when, with an export to Truway's journal. */
+function CreditSales({ shop }: { shop: string }) {
+  const { lang } = useI18n();
+  const { M } = useFiado();
+  const c = ST[lang as keyof typeof ST] ?? ST.es;
+  const [sales, setSales] = useState<Sale[] | null>(null);
+  useEffect(() => { setSales(null); salesTo(M.libreta, shop).then(setSales).catch(() => setSales([])); }, [shop, M.libreta]);
+  const L = locale(lang);
+  const total = (sales ?? []).reduce((a, s) => a + s.amount, 0n);
+  return (
+    <Card className="space-y-3">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p className="font-semibold text-[17px]">{c.title}</p>
+          <p className="text-[12px] text-ink-soft">{c.sub}</p>
+        </div>
+        {!!sales?.length && (
+          <Button variant="ghost" size="xs" onClick={() => downloadJournal(sales, { shop, currency: M.symbol, libreta: M.libreta })}>
+            <IconCopy size={14} />{c.export}
+          </Button>
+        )}
+      </div>
+      {sales === null ? <p className="text-ink-soft">…</p> : !sales.length ? <p className="font-hand text-[20px] text-ink-soft">{c.none}</p> : (
+        <>
+          {sales.slice(0, 6).map((s) => (
+            <a key={s.tx} href={`https://stellar.expert/explorer/testnet/tx/${s.tx}`} target="_blank"
+              className="flex items-center justify-between rounded-2xl bg-paper-2 px-3 py-2.5">
+              <span>
+                <span className="block font-mono text-[13px]">{short(s.customer)}</span>
+                <span className="block text-[12px] text-ink-soft">{new Date(s.ts * 1000).toLocaleDateString(L)} ↗</span>
+              </span>
+              <span className="num text-[17px]">${fmt(s.amount, 2, L)}</span>
+            </a>
+          ))}
+          <div className="flex justify-between text-[13px] pt-1"><span className="text-ink-soft">{c.total}</span><span className="num">${fmt(total, 2, L)}</span></div>
+        </>
+      )}
+    </Card>
   );
 }
 

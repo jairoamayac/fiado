@@ -211,7 +211,9 @@ npm run relayer                  # back to Reflector's real price
 
 Fiado is built by the **[Truway](https://truway.xyz)** team (Truway-Devteam). Truway records on Stellar what each payment bought, using its open standard **Proof of Spend** (`proof-of-spend/1`, [spec and contracts](https://github.com/truway-xyz/soroban-contracts)).
 
-**Truway export:** the libreta's statement can be downloaded in Proof of Spend shape (the **Truway** button next to "Export CSV"). A shop, NGO or cooperative paying on credit with Fiado can then import its spending into a Truway budget. It is an export, not a conformance claim: Proof of Spend requires two approvers per payment, and a Fiado payment has one signer. Details and next steps: [docs/truway.md](docs/truway.md). Code: [web/src/lib/truway.ts](web/src/lib/truway.ts).
+**Truway module:**
+- **Shop side** (Get paid → *Sales on credit*): who bought on credit, how much and when, each with its on-chain proof, plus a **journal export** (*libro diario*, Colombian PUC) for Truway's automatic accounting. The shop is paid at the moment of sale, and the pool carries the credit.
+- **Customer side:** the libreta's statement can be downloaded in Proof of Spend shape (the **Truway** button next to "Export CSV"). A shop, NGO or cooperative paying on credit with Fiado can then import its spending into a Truway budget. It is an export, not a conformance claim: Proof of Spend requires two approvers per payment, and a Fiado payment has one signer. Details and next steps: [docs/truway.md](docs/truway.md). Code: [web/src/lib/truway.ts](web/src/lib/truway.ts).
 
 ## Prior art and positioning
 
