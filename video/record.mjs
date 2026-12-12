@@ -1,0 +1,88 @@
+// Records the live Fiado app (mobile viewport) via CDP screencast: frames/ + marks.json
+import { chromium } from "playwright";
+import fs from "node:fs";
+
+const OUT = new URL("./rec/", import.meta.url).pathname;
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(OUT + "frames", { recursive: true });
+
+const browser = await chromium.launch({ channel: "chrome" });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "en-US" });
+await ctx.addInitScript(() => { if (!localStorage.getItem("fiado.lang")) localStorage.setItem("fiado.lang", "en"); });
+const page = await ctx.newPage();
+const cdp = await ctx.newCDPSession(page);
+const frames = [];
+cdp.on("Page.screencastFrame", async (f) => {
+  const n = String(frames.length).padStart(6, "0");
+  fs.writeFileSync(`${OUT}frames/${n}.jpg`, Buffer.from(f.data, "base64"));
+  frames.push({ n, ts: f.metadata.timestamp });
+  try { await cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }); } catch {}
+});
+const marks = [];
+const mark = (name) => { marks.push({ name, ts: Date.now() / 1000 }); console.log("mark", name); };
+const wait = (s) => page.waitForTimeout(s * 1000);
+const btn = (re) => page.getByRole("button", { name: re }).first();
+const tap = async (re) => { const b = btn(re); await b.waitFor({ state: "visible", timeout: 60000 }); await wait(0.6); await b.click(); };
+
+await page.goto("https://fiado.jairoamayac.workers.dev/", { waitUntil: "networkidle" });
+await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: 780, maxHeight: 1688, everyNthFrame: 1 });
+await wait(1);
+mark("onb");
+await wait(9);
+mark("lang");
+await page.getByRole("button", { name: "ES", exact: true }).click(); await wait(2.6);
+await page.getByRole("button", { name: "PT", exact: true }).click(); await wait(2.6);
+await page.getByRole("button", { name: "EN", exact: true }).click(); await wait(2.2);
+mark("demo_click");
+await tap(/Try the demo/);
+await btn(/Get bitcoin/).waitFor({ timeout: 90000 });
+await page.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => /Get bitcoin/.test(b.textContent) && !b.disabled), null, { timeout: 120000 });
+mark("step1_ready");
+await wait(2.5);
+mark("step1_click");
+await tap(/Get bitcoin/);
+await btn(/Use as backing/).waitFor({ timeout: 120000 });
+mark("step2_ready");
+await wait(3);
+mark("step2_click");
+await tap(/Use as backing/);
+await btn(/Pay \$25/).waitFor({ timeout: 180000 });
+mark("step3_ready");
+await wait(3);
+mark("step3_click");
+await tap(/Pay \$25/);
+await page.getByText(/The shop received/).first().waitFor({ timeout: 120000 });
+mark("receipt");
+await wait(3);
+await page.getByText(/What happened inside/).first().scrollIntoViewIfNeeded();
+mark("inside");
+await wait(9);
+mark("home");
+await page.mouse.wheel(0, 500); await wait(1.5);
+const x = page.locator("button", { hasText: "✕" }).first();
+if (await x.count()) { await page.evaluate(() => window.scrollTo(0, 0)); await page.locator("main, div").first().evaluate(() => {}); await x.click(); }
+await wait(1);
+await page.evaluate(() => document.querySelectorAll("*").forEach((e) => e.scrollTop = 0));
+await wait(4);
+await page.mouse.move(195, 500); await page.mouse.wheel(0, 450); await wait(3.5);
+mark("pay_tab");
+await page.getByRole("button", { name: /^Pay$/ }).last().click(); await wait(4);
+mark("collect_tab");
+await page.getByRole("button", { name: /Collect|Get paid|Charge/ }).last().click(); await wait(4);
+mark("more_tab");
+await page.getByRole("button", { name: /More/ }).last().click(); await wait(3);
+await page.mouse.move(195, 500); await page.mouse.wheel(0, 380); await wait(4);
+await page.mouse.wheel(0, 420); await wait(3);
+mark("usdc");
+await page.evaluate(() => document.querySelectorAll("*").forEach((e) => e.scrollTop = 0));
+await page.getByRole("button", { name: "USDC", exact: true }).click(); await wait(1);
+await page.getByRole("button", { name: /^Save$/ }).last().click(); await wait(5);
+mark("yields");
+await page.mouse.move(195, 500); await page.mouse.wheel(0, 330); await wait(6);
+mark("end");
+await cdp.send("Page.stopScreencast");
+await wait(0.5);
+fs.writeFileSync(OUT + "marks.json", JSON.stringify({ frames, marks }, null, 1));
+await page.screenshot({ path: OUT + "last.png" });
+await browser.close();
+console.log("frames", frames.length);

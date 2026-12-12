@@ -1,0 +1,209 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Caveat:wght@600&display=block" rel="stylesheet">
+<style>
+:root{--paper:#FBF7EE;--ink:#16161D;--soft:#6B6457;--sats:#F7931A;--edge:#C96A00;--mint:#1FA971;--blue:#3E6FE0;--rule:#E7DFCF}
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;font-family:Inter,sans-serif;color:var(--ink);background:transparent}
+.s{display:none;position:absolute;inset:0}
+.bg{background:radial-gradient(1100px 700px at 12% -10%,#FFE4BE 0,transparent 60%),radial-gradient(900px 600px at 105% 110%,#DDE7FF 0,transparent 60%),var(--paper)}
+.ruled{background-image:repeating-linear-gradient(transparent 0 63px,var(--rule) 63px 64px)}
+.dark{background:radial-gradient(1000px 700px at 80% -10%,#3a2a12 0,transparent 60%),#121218;color:#F4EFE3}
+.kicker{font:600 22px 'JetBrains Mono';letter-spacing:.18em;color:var(--edge);text-transform:uppercase}
+h1{font-weight:800;letter-spacing:-.035em;line-height:1.02}
+.hand{font-family:Caveat;color:var(--edge)}
+.logo{display:flex;align-items:center;gap:18px;font-weight:800;letter-spacing:-.04em}
+.logo img{border-radius:22%}
+.col{position:absolute;left:150px;top:0;bottom:0;width:980px;display:flex;flex-direction:column;justify-content:center;gap:28px}
+.col h1{font-size:84px}
+.col p{font-size:32px;line-height:1.4;color:var(--soft);max-width:900px}
+.pill{display:inline-flex;align-items:center;gap:12px;padding:14px 26px;border-radius:999px;background:#fff;box-shadow:0 10px 30px rgba(60,40,0,.10);font-weight:700;font-size:28px}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.tag{font:700 18px 'JetBrains Mono';padding:5px 10px;border-radius:8px}
+.card{background:#fff;border-radius:32px;box-shadow:0 18px 50px rgba(60,40,0,.10);padding:34px}
+.foot{position:absolute;left:150px;bottom:56px;font:500 22px 'JetBrains Mono';color:var(--soft);display:flex;gap:28px}
+/* phone slot: x=1290 y=70 w=434 h=940 */
+.slot{position:absolute;left:1290px;top:70px;width:434px;height:940px;border-radius:58px;box-shadow:0 0 0 18px #111,0 0 0 20px #333,0 40px 90px 10px rgba(40,25,0,.35)}
+.arch{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:60px}
+.chain{display:flex;align-items:center;gap:18px}
+.node{width:220px;height:230px;border-radius:30px;background:#fff;box-shadow:0 18px 50px rgba(60,40,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.node img{width:110px;height:110px;object-fit:contain}
+.node b{font-size:26px}.node span{font-size:18px;color:var(--soft)}
+.arrow{font-size:40px;color:var(--edge);font-weight:800}
+.term{width:1500px;border-radius:24px;background:#0B0B10;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}
+.term .bar{height:48px;background:#1d1d25;display:flex;align-items:center;gap:10px;padding:0 20px}
+.term .bar i{width:14px;height:14px;border-radius:50%;display:block}
+.term pre{font:400 20px/1.5 'JetBrains Mono';color:#d8d3c6;padding:30px 36px}
+.g{color:#5fd38d}.o{color:#F7931A}.m{color:#8b8678}
+
+.a{opacity:0;animation:rise .8s cubic-bezier(.16,1,.3,1) both}
+.pop{opacity:0;animation:pop .7s cubic-bezier(.34,1.56,.64,1) both}
+.fadein{opacity:0;animation:fade .6s ease-out both}
+.line{display:block;opacity:0;animation:type .25s steps(1) both}
+.lit{animation:lit .7s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6) translateY(20px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes type{to{opacity:1}}
+@keyframes lit{0%{box-shadow:0 0 0 0 rgba(247,147,26,.0)}40%{box-shadow:0 0 0 10px rgba(247,147,26,.35)}100%{box-shadow:0 18px 50px rgba(60,40,0,.12)}}
+.slot{}
+@keyframes phone{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+#bezel .slot{animation:none;opacity:1}
+</style></head><body>
+
+<section class="s" id="bezel"><div class="slot" style="box-shadow:0 0 0 18px #111,0 0 0 20px #333"></div></section>
+<!-- 1 title -->
+<section class="s bg ruled" id="title">
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px">
+    <div class="logo" style="font-size:150px"><img src="icon.svg" width="150" height="150">fiado</div>
+    <h1 style="font-size:64px;text-align:center">Pay in dollars. <span style="color:var(--edge)">Keep your bitcoin.</span></h1>
+    <p class="hand" style="font-size:52px">the corner-shop tab, on Stellar</p>
+  </div>
+  <div style="position:absolute;left:180px;top:170px;transform:rotate(-8deg)"><img src="brand/libreta.webp" width="260"></div>
+  <div style="position:absolute;right:200px;top:150px;transform:rotate(10deg)"><img src="brand/coin.webp" width="220"></div>
+  <div style="position:absolute;right:260px;bottom:120px"><img src="brand/dollar.webp" width="200"></div>
+  <div style="position:absolute;left:250px;bottom:110px"><img src="brand/shop.webp" width="230"></div>
+</section>
+
+<!-- 2 problem -->
+<section class="s bg" id="problem">
+  <div class="col" style="width:1600px">
+    <div class="kicker">The problem</div>
+    <h1 style="font-size:96px">Saving in bitcoin.<br>Shopping in dollars.</h1>
+    <div class="row" style="margin-top:20px;gap:30px">
+      <div class="card" style="width:500px"><img src="brand/coin.webp" width="110"><h2 style="font-size:36px;margin-top:14px">Selling BTC to buy groceries</h2><p style="font-size:24px;margin-top:10px">You lose the upside and pay spreads.</p></div>
+      <div class="card" style="width:500px"><img src="brand/shop.webp" width="110"><h2 style="font-size:36px;margin-top:14px">Shops want dollars</h2><p style="font-size:24px;margin-top:10px">Now, not after a crypto round-trip.</p></div>
+      <div class="card" style="width:500px"><img src="brand/libreta.webp" width="110"><h2 style="font-size:36px;margin-top:14px">"Fiado" already exists</h2><p style="font-size:24px;margin-top:10px">Credit in the shopkeeper's notebook.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- app scenes: text left, phone slot right -->
+<section class="s bg" id="idea">
+  <div class="col"><div class="kicker">How it works</div>
+  <h1>Bitcoin backs it.<br>The shop gets <span style="color:var(--mint)">dollars</span>.</h1>
+  <p>Leave BTC as collateral, pay anyone, it goes on your tab. Repay whenever you want.</p>
+  <div class="row"><span class="pill">🇺🇸 English</span><span class="pill">🇪🇸 Español</span><span class="pill">🇧🇷 Português</span></div></div>
+  <div class="slot"></div>
+</section>
+
+<section class="s bg" id="demo">
+  <div class="col"><div class="kicker">Live demo · Stellar testnet</div>
+  <h1>Try it in one minute.<br>No sign-up.</h1>
+  <div class="row" style="flex-direction:column;gap:18px">
+    <span class="pill"><span class="tag" style="background:#FFE4BE;color:var(--edge)">1</span>Get test bitcoin · 0.01 tBTC</span>
+    <span class="pill"><span class="tag" style="background:#FFE4BE;color:var(--edge)">2</span>Use as backing · limits $50 / $100 a day</span>
+    <span class="pill"><span class="tag" style="background:#FFE4BE;color:var(--edge)">3</span>Pay $25 at Café Demo</span>
+  </div></div>
+  <div class="slot"></div>
+</section>
+
+<section class="s bg" id="pay">
+  <div class="col"><div class="kicker">Step 3 · Real testnet transaction</div>
+  <h1>Shop paid <span style="color:var(--mint)">$25</span>.<br>Bitcoin untouched.</h1>
+  <p>One signature. Every contract call shown in “What happened inside”.</p></div>
+  <div class="slot"></div>
+</section>
+
+<section class="s bg" id="tour">
+  <div class="col"><div class="kicker">Everyday use</div>
+  <h1>Repay. Get paid.<br>Save. Stay safe.</h1>
+  <div class="row"><span class="pill">↩︎ Repay</span><span class="pill">▦ QR to get paid</span><span class="pill">🐷 Save in the pool</span><span class="pill">⚖︎ Past-due radar</span></div>
+  <p>Under 120% coverage, anyone can repay half the debt and collect the backing with a bonus.</p></div>
+  <div class="slot"></div>
+</section>
+
+<section class="s bg" id="markets">
+  <div class="col"><div class="kicker">Composable · real yield</div>
+  <h1>Same contracts.<br>Real integrations.</h1>
+  <div class="row" style="gap:18px">
+    <div class="card" style="width:300px;padding:26px"><span class="tag" style="background:#FFE4BE;color:var(--edge)">OURS</span><h2 style="font-size:36px;margin-top:12px">fUSD</h2><p style="font-size:20px;margin-top:6px">Test dollar we mint for the demo.</p></div>
+    <div class="card" style="width:300px;padding:26px"><span class="tag" style="background:#D8E6FF;color:#1f4fc8">BLEND</span><h2 style="font-size:36px;margin-top:12px">USDC</h2><p style="font-size:20px;margin-top:6px">Idle dollars supplied to Blend: real interest on testnet.</p></div>
+    <div class="card" style="width:300px;padding:26px"><span class="tag" style="background:#EAE0FF;color:#5b32c8">ETHERFUSE</span><h2 style="font-size:36px;margin-top:12px">Bonds</h2><p style="font-size:20px;margin-top:6px">TESOURO · CETES · USTRY yields on-chain.</p></div>
+  </div></div>
+  <div class="slot"></div>
+</section>
+
+<!-- architecture -->
+<section class="s bg" id="arch">
+  <div class="arch">
+    <div style="text-align:center"><div class="kicker">One signature · real cross-contract calls</div><h1 style="font-size:68px;margin-top:14px">What happens inside a payment</h1></div>
+    <div class="chain">
+      <div class="node"><img src="brand/libreta.webp"><b>Libreta</b><span>your tab · mandate</span></div><div class="arrow">→</div>
+      <div class="node"><img src="brand/shield.webp"><b>Margin Guard</b><span>≥150% after paying?</span></div><div class="arrow">→</div>
+      <div class="node"><img src="brand/chart.webp"><b>Price Oracle</b><span>BTC/USD, max age</span></div><div class="arrow">→</div>
+      <div class="node"><img src="brand/piggy.webp"><b>Credit Pool</b><span>lends the dollars</span></div><div class="arrow">→</div>
+      <div class="node"><img src="brand/shop.webp"><b>Shop</b><span>receives USD</span></div>
+    </div>
+    <div class="row" style="gap:20px"><span class="pill">Reflector → Cloudflare relayer (every 5 min) → Oracle</span><span class="pill">Idle dollars → Blend · yields ← Etherfuse</span></div>
+  </div>
+</section>
+
+<section class="s bg" id="safety">
+  <div class="arch">
+    <div style="text-align:center"><div class="kicker">Hardened after real Stellar incidents</div><h1 style="font-size:68px;margin-top:14px">Built to fail safely</h1></div>
+    <div class="row" style="gap:28px;justify-content:center">
+      <div class="card" style="width:500px"><img src="brand/chart.webp" width="100"><h2 style="font-size:34px;margin-top:12px">Oracle circuit breaker</h2><p style="font-size:24px;margin-top:8px;color:var(--soft)">Price jumps over 30 % per update are refused.</p></div>
+      <div class="card" style="width:500px"><img src="brand/piggy.webp" width="100"><h2 style="font-size:34px;margin-top:12px">Blend can fail, we don't</h2><p style="font-size:24px;margin-top:8px;color:var(--soft)">try_ calls: payments and withdrawals keep working.</p></div>
+      <div class="card" style="width:500px"><img src="brand/shield.webp" width="100"><h2 style="font-size:34px;margin-top:12px">Emergency pause</h2><p style="font-size:24px;margin-top:8px;color:var(--soft)">Stops new credit. Never blocks exits.</p></div>
+    </div>
+  </div>
+</section>
+<!-- caatinga -->
+<section class="s dark" id="caatinga">
+  <div class="arch">
+    <div style="text-align:center"><div class="kicker" style="color:var(--sats)">Reproducible with Caatinga</div><h1 style="font-size:64px;margin-top:14px">11 contract instances · deployed &amp; wired · 25 tests</h1></div>
+    <div class="term"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+<pre><span class="o">$</span> ctg deploy --force && ctg wire && ctg status --network testnet
+<span class="g">✔</span> Project: fiado   <span class="m">17 wiring hooks · re-runnable</span>
+tbtc              CCXP2…I2LD   <span class="g">✓</span>   —
+fusd              CBUYN…HC4D   <span class="g">✓</span>   —
+price_oracle      CCT45…I5K4   <span class="g">✓</span>   —
+yield_feed        CATIE…GADZ   <span class="g">✓</span>   Etherfuse feed
+margin_guard      CBL6L…FZMY   <span class="g">✓</span>   price_oracle
+credit_pool       CCTJM…CCRA   <span class="g">✓</span>   fusd
+libreta           CDOMT…TFDX   <span class="g">✓</span>   tbtc, fusd, credit_pool, margin_guard
+credit_pool_blend CAKI3…5ZXO   <span class="g">✓</span>   Blend pool · yield_feed
+libreta_blend     CBMK6…5EW2   <span class="g">✓</span>   tbtc, credit_pool_blend, margin_guard
+credit_pool_usdc  CDNBQ…JO5E   <span class="g">✓</span>   Circle USDC
+libreta_usdc      CADQX…CBS4   <span class="g">✓</span>   tbtc, credit_pool_usdc, margin_guard
+<span class="o">$</span> cargo test   <span class="g">→ 25 passed · cross-contract auth covered</span></pre></div>
+  </div>
+</section>
+
+<!-- close -->
+<section class="s bg ruled" id="close">
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px">
+    <div class="logo" style="font-size:120px"><img src="icon.svg" width="120" height="120">fiado</div>
+    <h1 style="font-size:58px">Pay in dollars. <span style="color:var(--edge)">Keep your bitcoin.</span></h1>
+    <div class="row" style="margin-top:20px;justify-content:center"><span class="pill">🌐 fiado.jairoamayac.workers.dev</span><span class="pill">⌨︎ github.com/jairoamayac/fiado</span></div>
+    <div class="row" style="justify-content:center"><span class="pill" style="font-size:22px">Soroban</span><span class="pill" style="font-size:22px">Caatinga</span><span class="pill" style="font-size:22px">Reflector</span><span class="pill" style="font-size:22px">Blend</span><span class="pill" style="font-size:22px">Etherfuse</span><span class="pill" style="font-size:22px">EN · ES · PT</span></div>
+  </div>
+</section>
+
+<script>
+const id=location.hash.slice(1)||"title";const sec=document.getElementById(id);sec.style.display="block";
+let d=0.15;const add=(el,cls,step)=>{el.classList.add(cls);el.style.animationDelay=d.toFixed(2)+"s";d+=step};
+if(id==="safety"){
+  sec.querySelectorAll(".kicker,h1").forEach(e=>add(e,"a",.2));d=2.6;
+  sec.querySelectorAll(".card").forEach(e=>add(e,"pop",2.9));
+}else if(id==="arch"){
+  sec.querySelectorAll(".kicker,h1").forEach(e=>add(e,"a",.2));d=1.2;
+  sec.querySelectorAll(".chain > *").forEach(e=>add(e,e.classList.contains("arrow")?"fadein":"pop",e.classList.contains("arrow")?.6:1.4));
+  d+=0.4;sec.querySelectorAll(".row .pill").forEach(e=>add(e,"a",.8));
+}else if(id==="caatinga"){
+  sec.querySelectorAll(".kicker,h1").forEach(e=>add(e,"a",.2));add(sec.querySelector(".term"),"pop",.6);
+  const pre=sec.querySelector("pre");pre.innerHTML=pre.innerHTML.split("\n").map(l=>`<span class="line">${l||" "}</span>`).join("");
+  d=1.4;pre.querySelectorAll(".line").forEach((e,i)=>{add(e,"line",i===0?1.4:i===10?1.2:.45)});
+}else if(id==="title"||id==="close"){
+  sec.querySelectorAll(".logo").forEach(e=>add(e,"pop",.35));
+  sec.querySelectorAll("h1,.hand").forEach(e=>add(e,"a",.3));
+  sec.querySelectorAll(".row .pill").forEach(e=>add(e,"pop",.12));
+  d=0.5;sec.querySelectorAll(":scope > div:not(:first-child) img").forEach(e=>add(e,"pop",.2));
+}else{
+  sec.querySelectorAll(".col > *").forEach(e=>{
+    if(e.classList.contains("row")){[...e.children].forEach(c=>add(c,c.classList.contains("card")?"pop":"a",.18))}else add(e,"a",.18)});
+}
+window.ANIM_END=Math.max(0,...document.getAnimations().map(a=>{const t=a.effect.getComputedTiming();return (t.delay+t.duration)/1000}));
+</script>
+</body></html>
