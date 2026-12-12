@@ -13,7 +13,7 @@
 
 **Pay in dollars. Keep your bitcoin.** Leave BTC as backing, pay any shop in dollars, and the payment goes on your tab. The shop is paid instantly by a savers' pool, and you repay whenever you want. The spending limits you set are enforced by the contracts, not by the app.
 
-Submission for the Caatinga (GrantFox) bounty **Multi-Contract & Composable DeFi**.
+Submission for the Caatinga (GrantFox) bounty **Multi-Contract & Composable DeFi**, by the [Truway](#built-by-truway) team.
 
 | | |
 |---|---|
@@ -206,6 +206,12 @@ npm --prefix web run deploy      # build + wrangler deploy
 npm run crash                    # demo: BTC −50 % (admin override, logged on-chain)
 npm run relayer                  # back to Reflector's real price
 ```
+
+## Built by Truway
+
+Fiado is built by the **[Truway](https://truway.xyz)** team (Truway-Devteam). Truway records on Stellar what each payment bought, using its open standard **Proof of Spend** (`proof-of-spend/1`, [spec and contracts](https://github.com/truway-xyz/soroban-contracts)).
+
+**Truway export:** the libreta's statement can be downloaded in Proof of Spend shape (the **Truway** button next to "Export CSV"). A shop, NGO or cooperative paying on credit with Fiado can then import its spending into a Truway budget. It is an export, not a conformance claim: Proof of Spend requires two approvers per payment, and a Fiado payment has one signer. Details and next steps: [docs/truway.md](docs/truway.md). Code: [web/src/lib/truway.ts](web/src/lib/truway.ts).
 
 ## Prior art and positioning
 

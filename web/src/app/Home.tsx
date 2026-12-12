@@ -1,3 +1,4 @@
+import { downloadProofOfSpend } from "@/lib/truway";
 import { usd } from "@/lib/utils";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -108,7 +109,14 @@ export function Home({ go }: { go: (t: Tab) => void }) {
         <div className="flex items-center justify-between">
           <h2 className="text-[19px] font-semibold tracking-tight">{t("statement")}</h2>
           {!!s.statement?.length && (
-            <Button variant="ghost" size="xs" onClick={() => csv(s.statement!)}><IconDownload />{t("export_csv")}</Button>
+            <div className="flex">
+              <Button variant="ghost" size="xs" onClick={() => csv(s.statement!)}><IconDownload />{t("export_csv")}</Button>
+              {/* Truway bridge: same lines in Truway's Proof of Spend format (lib/truway.ts) */}
+              <Button variant="ghost" size="xs" title="Proof of Spend · proof-of-spend/1"
+                onClick={() => downloadProofOfSpend(s.statement!, { libreta: M.libreta, user: w.address ?? "", currency: M.symbol })}>
+                <IconDownload />Truway
+              </Button>
+            </div>
           )}
         </div>
         <Libreta lines={s.statement ?? []} empty={t("no_moves")} />
