@@ -177,3 +177,71 @@ The template is not a Cargo workspace. For 6 contracts we wrote the workspace `C
 - **`ctg status`:** apart from the noise in 11, it gives a correct, quick overview of the deployed graph and dependencies ([docs/ctg-status-testnet.txt](docs/ctg-status-testnet.txt)).
 - **`postDeployRead`:** good for asserting the wiring right after deploy. For example, `credit_pool_blend.strategy` must equal Blend's pool.
 - **Clear error codes and hints:** the hints on alias errors pointed directly to the workaround.
+
+## Appendix: verbatim output
+
+These are the exact messages Caatinga 3.14.0 printed, copied from our terminal sessions. They match the issues above.
+
+**#1: placeholder in `postDeploy` treated as an alias** (first `ctg deploy`)
+
+```text
+✔ Deploy complete
+⚠ Deploy succeeded, but post-deploy wiring failed.
+⚠   Method arg "borrower" looks like a CLI identity alias but could not be resolved to an Address. (CAATINGA_ADDRESS_ALIAS_UNRESOLVED)
+```
+
+**#2: literal `C…` address in `postDeploy`** (Blend pool)
+
+```text
+⚠ Deploy succeeded, but post-deploy wiring failed.
+⚠   Method arg "blend_pool" looks like a CLI identity alias but could not be resolved to an Address. (CAATINGA_ADDRESS_ALIAS_UNRESOLVED)
+⚠   Hint: expected Address (G...), got identity alias "CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF". If the value is a plain String arg, escape it with a leading backslash ("\CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF") or pass --no-resolve-aliases. Otherwise use ${source.address} or pass the resolved G... address.
+```
+
+**#2: a `Symbol` argument treated as an alias** (`ctg wire`)
+
+```text
+  ✖ Error
+  Method arg "bond" looks like a CLI identity alias but could not be resolved to an Address.
+
+  Code: CAATINGA_ADDRESS_ALIAS_UNRESOLVED
+
+  Hint: expected Address (G...), got identity alias "CETES". If the value is a plain String arg, escape it with a leading backslash ("\CETES") or pass --no-resolve-aliases. Otherwise use ${source.address} or pass the resolved G... address.
+```
+
+**#5: second `ctg wire` against a write-once hook**
+
+```text
+❌ error: transaction simulation failed: HostError: Error(Contract, #5)
+```
+
+`#5` is `PoolError::BorrowerAlreadySet` in `credit_pool`.
+
+**#12: false stale-WASM warning** (only `contracts/libreta/src/test.rs` had changed)
+
+```text
+⚠ WASM for "libreta" may be stale: contract sources under src/ are newer than the WASM file. Run `ctg build` before deploy.
+⚠ WASM for "libreta_usdc" may be stale: contract sources under src/ are newer than the WASM file. Run `ctg build` before deploy.
+⚠ WASM for "libreta_blend" may be stale: contract sources under src/ are newer than the WASM file. Run `ctg build` before deploy.
+```
+
+**#14: missing `--source`**
+
+```text
+error: required option '-s, --source <source>' not specified
+```
+
+**#11: the block `ctg status` repeats for each of the 11 contracts**
+
+```text
+⚠ Bindings unknown for tbtc (frontend bindings are not configured)
+⚠   Add a frontend section to caatinga.config.ts:
+⚠
+⚠     frontend: {
+⚠       bindingsOutput: "./src/contracts/generated"
+⚠     }
+⚠
+⚠   Bindings are written to that directory, one subdirectory per contract.
+```
+
+Full `ctg status` output: [docs/ctg-status-testnet.txt](docs/ctg-status-testnet.txt).

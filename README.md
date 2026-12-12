@@ -1,6 +1,7 @@
-<p align="center"><img src="docs/img/hero.png" alt="Fiado — Pay in dollars. Keep your bitcoin." width="820"></p>
+<p align="center"><img src="docs/img/brand.png" alt="Fiado logo" width="820"></p>
 
 <p align="center">
+  <a href="https://github.com/jairoamayac/fiado/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/jairoamayac/fiado/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Stellar testnet" src="https://img.shields.io/badge/Stellar-testnet-7d00ff">
   <img alt="Soroban" src="https://img.shields.io/badge/Soroban-SDK%2027-f7931a">
   <img alt="Caatinga" src="https://img.shields.io/badge/deployed%20with-Caatinga%203.14-1fa971">
@@ -29,7 +30,7 @@ Submission for the Caatinga (GrantFox) bounty **Multi-Contract & Composable DeFi
 
 > **We logged every problem we hit with Caatinga while building this project:** bugs, documentation gaps, slow or noisy commands, and design limits of the wiring model. Each entry has steps to reproduce, expected vs. actual behaviour, impact, the workaround we used and a concrete suggestion. Full log: **[FRICTION_LOG.md](FRICTION_LOG.md)**.
 
-**19 issues:** 5 high · 7 medium · 7 low, plus what worked well. The most important ones:
+**19 issues:** 5 high · 7 medium · 7 low, plus what worked well and an [appendix with the verbatim error output](FRICTION_LOG.md#appendix-verbatim-output). The most important ones:
 
 | | Issue | What happened |
 |---|---|---|
