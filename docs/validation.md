@@ -1,76 +1,76 @@
-# Validación: problema, propuesta de valor y modelo de negocio
+# Validation: problem, value proposition and business model
 
-Investigación hecha con Raven, el gateway del ecosistema Stellar (Scout, Lumen Loop, Stellar Docs y el portal de seguridad), el 2026-12-06. Cada cifra lleva su fuente y su fecha. Si una cifra es lo que un proyecto dice de sí mismo, se indica.
+Research done with Raven, the Stellar ecosystem gateway (Scout, Lumen Loop, Stellar Docs and the security portal), on 2026-12-06. Every figure carries its source and date. When a figure is what a project says about itself, that is noted.
 
-## 1. El problema
+## 1. The problem
 
-**En LATAM se ahorra en cripto y se compra en efectivo o a crédito informal.**
+**In Latin America, people save in crypto but buy with cash or informal credit.**
 
-| Evidencia | Fuente |
+| Evidence | Source |
 |---|---|
-| 57,7 M de latinoamericanos tenían activos digitales a inicios de 2025. Las stablecoins son la mayoría de los US$1,5 T en flujos cripto de la región entre 2022 y 2025. | *State of stablecoins in Latin America*, Lumen Loop, 2026-06-12 |
-| Hay 122 M de adultos con acceso desigual a la banca, y en economías como Argentina y Bolivia la inestabilidad cambiaria empuja a ahorrar en dólares. | misma fuente |
-| En Argentina hay unos US$200 B en dólares físicos y US$90 B en volumen de stablecoins, por desconfianza en el sistema formal. | *Inside Argentina's $300 Billion Parallel Economy*, 2025-11-04 |
-| Hay 186 M de adultos sin historial crediticio en LATAM. Es una cifra del propio proyecto; el SCF #45 le otorgó US$85.000 a esa tesis. | Lendoor, SCF #45 (Awarded) |
+| 57.7M Latin Americans held digital assets by early 2025. Stablecoins make up most of the region's US$1.5T in crypto flows between 2022 and 2025. | *State of stablecoins in Latin America*, Lumen Loop, 2026-06-12 |
+| 122M adults have unequal access to banking, and in economies like Argentina and Bolivia currency instability pushes people to save in dollars. | Same source |
+| Argentina holds about US$200B in physical dollars and US$90B in stablecoin volume, driven by distrust of the formal system. | *Inside Argentina's $300 Billion Parallel Economy*, 2025-11-04 |
+| 186M adults in Latin America have no credit history. This is the project's own figure; SCF #45 awarded US$85,000 to that thesis. | Lendoor, SCF #45 (Awarded) |
 
-El "fiado" (comprar a crédito anotado en la libreta de la tienda del barrio) ya existe y la gente lo usa. Tiene tres problemas: la tienda asume todo el riesgo, no hay garantía y el cobro es informal. Por otro lado, quien ahorra en bitcoin tiene que venderlo para comprar comida. Así pierde la subida, paga el spread y en algunos países genera un evento fiscal.
+"Fiado" (buying on credit, written in the corner shop's notebook) already exists and people use it. It has three problems: the shop carries all the risk, there is no collateral, and collecting is informal. Meanwhile, a bitcoin saver has to sell to buy groceries: they lose the upside, pay the spread and, in some countries, trigger a tax event.
 
-## 2. Propuesta de valor
+## 2. Value proposition
 
-| Para | Fiado ofrece | Diferencia con la alternativa |
+| For | Fiado offers | Instead of |
 |---|---|---|
-| **Quien ahorra en BTC** | Paga en dólares sin vender su bitcoin, con topes por pago y por día que pone él mismo (mandato) | Vender BTC o usar una tarjeta de crédito, que pide historial que no tiene |
-| **La tienda** | Recibe dólares al instante y sin riesgo de impago, porque el fondo presta y el bitcoin respalda | El fiado informal: la tienda presta de su caja y cobra como puede |
-| **Quien ahorra en dólares** | Gana el 0,5 % de cada pago, y lo que no se presta rinde en **Blend** | Dólares quietos, o buscar rendimiento por su cuenta |
+| **People who save in BTC** | Pay in dollars without selling their bitcoin, within per-payment and daily caps they set themselves (the mandate) | Selling BTC, or a credit card that requires a history they don't have |
+| **The shop** | Dollars instantly, with no default risk, because the pool lends and the bitcoin backs it | Informal fiado: the shop lends from its own till and collects however it can |
+| **Dollar savers** | The 0.5 % of every payment, and idle dollars earn in **Blend** | Idle dollars, or chasing yield on their own |
 
-**Qué es real hoy en testnet:**
-- El precio del BTC (Reflector).
-- El rendimiento de Blend: el pool deposita y retira; el 2026-12-06 ganó 0,0163 USDC en horas.
-- Las tasas de Etherfuse, publicadas on-chain por el relayer y actualizadas cada hora: CETES 5,34 %, TESOURO 11,88 % y USTRY 3,55 % al 2026-12-06 (TESOURO 11,86 % y USTRY 3,47 % al 2026-12-11).
+**What is real on testnet today:**
+- The BTC price (Reflector).
+- The Blend yield: the pool supplies and withdraws. On 2026-12-06 it earned 0.0163 USDC in a few hours.
+- The Etherfuse rates, published on-chain by the relayer and refreshed hourly. On 2026-12-06 they were CETES 5.34 %, TESOURO 11.88 % and USTRY 3.55 %; on 2026-12-11, TESOURO was 11.86 % and USTRY 3.47 %.
 
-**Qué es de prueba:** tBTC y fUSD, ambos emitidos por nosotros.
+**What is test-only:** tBTC and fUSD, both issued by us.
 
-## 3. Competencia y antecedentes (Scout, 2026-12-06)
+## 3. Competitors and prior art (Scout, 2026-12-06)
 
-| Proyecto | Qué hace | En qué se diferencia Fiado |
+| Project | What it does | How Fiado differs |
 |---|---|---|
-| **Writz Protocol**: HackMeridian 2026 y Real-World ZK; no ganó | Préstamo de BTC nativo verificado con un light client en Soroban; el deudor recibe USDC | Writz es un protocolo de préstamo. Fiado es **crédito en el punto de venta**: mandato con topes, pago directo a la tienda y libreta de movimientos. Son **complementarios**: el BTC de Writz podría ser el colateral de Fiado |
-| **Lendoor**: SCF #45, US$85k, Live | Microcrédito sin colateral con score on-chain | Fiado usa colateral: no necesita historial, así que sirve a quien tiene BTC y no tiene score |
-| **Kredible**: ganador del Stellar LATAM Hackathon | Reputación on-chain para LATAM | Capa de reputación; Fiado podría usarla en el futuro para bajar el colateral |
-| **Blend** | Primitiva de préstamo con pools aislados | Fiado **compone** sobre Blend: deposita ahí lo que el fondo no presta |
-| **Orbit CDP** | CDP con bonos de Etherfuse como colateral | Es un caso de colateral RWA; Fiado usa Etherfuse como tasa de referencia |
+| **Writz Protocol** (HackMeridian 2026 and Real-World ZK; did not win) | Lending against native BTC verified by a light client on Soroban; the borrower receives USDC | Writz is a lending protocol. Fiado is **point-of-sale credit**: a mandate with caps, direct payment to the shop and a statement. They are **complementary**: Writz's BTC could be Fiado's collateral |
+| **Lendoor** (SCF #45, US$85k, live) | Uncollateralised microcredit with an on-chain score | Fiado uses collateral, so it needs no history and serves people who hold BTC but have no score |
+| **Kredible** (winner of the Stellar LATAM Hackathon) | On-chain reputation for Latin America | A reputation layer; Fiado could use it later to lower collateral |
+| **Blend** | Lending primitive with isolated pools | Fiado **composes** on Blend: idle pool dollars are supplied there |
+| **Orbit CDP** | CDP with Etherfuse bonds as collateral | An RWA-collateral case; Fiado uses Etherfuse as a benchmark rate |
 
-El brief de hackathon de Scout no encontró ningún contrato verificado de "BTC-backed BNPL para tiendas en LATAM". Esa ausencia de evidencia no prueba que no exista nada en mainnet.
+Scout's hackathon brief found no verified contract for "BTC-backed BNPL for shops in Latin America". That absence of evidence does not prove nothing exists on mainnet.
 
-## 4. Modelo de negocio (hipótesis por validar)
+## 4. Business model (hypotheses to validate)
 
-1. **Comisión por pago (0,5 %)**, que paga quien compra. Hoy va entera al fondo. Para el producto proponemos repartirla así: **80 % para ahorradores y 20 % para la tesorería** de Fiado. Es un cambio de un parámetro en `credit_pool`.
-2. **Spread de rendimiento**: la liquidez ociosa rinde en Blend (15 % anual en la reserva USDC de testnet al 2026-12-05). El rendimiento sube el valor de las partes de los ahorradores.
-3. **Tienda gratis**: cobrar con QR no tiene costo para el comercio. Esto es clave frente a las comisiones de las tarjetas.
-4. **Distribución**: a través de wallets y exchanges que ya tienen usuarios con BTC en LATAM. Es el mismo modelo "embedded" que propone Lendoor con Bitso.
+1. **Payment fee (0.5 %)**, paid by the buyer. Today all of it goes to the pool. For the product we propose **80 % to savers and 20 % to Fiado's treasury**, which is a one-parameter change in `credit_pool`.
+2. **Yield spread.** Idle liquidity earns in Blend (15 % a year on the testnet USDC reserve, 2026-12-05). The yield raises the value of savers' shares.
+3. **Free for the shop.** Getting paid by QR costs the merchant nothing, which matters against card fees.
+4. **Distribution** through wallets, exchanges and businesses that already have users with BTC in Latin America. It is the same embedded model Lendoor proposes with Bitso, plus the businesses Truway works with.
 
-**Qué falta validar:**
-- Disposición a pagar el 0,5 %, con entrevistas a 10 tiendas y 20 usuarios con BTC.
-- Un emisor de BTC real en Stellar. Las opciones son un anchor SEP-6/24 o un enfoque tipo Writz.
-- Requisitos regulatorios de crédito al consumo en cada país (ver `risks.md`).
+**Still to validate:**
+- Willingness to pay 0.5 %: interviews with 10 shops and 20 BTC holders.
+- A real BTC issuer on Stellar. The options are a SEP-6/24 anchor or a Writz-style approach.
+- Consumer-credit rules in each country (see `risks.md`).
 
-## 5. Riesgos que Raven ayudó a encontrar y que ya están mitigados en el código
+## 5. Risks Raven helped find, already mitigated in code
 
-| Incidente real | Lección | Qué hace Fiado |
+| Real incident | Lesson | What Fiado does |
 |---|---|---|
-| **USTRY/Reflector, feb-2026**: un solo trade en el DEX llevó el precio de ~$1,05 a ~$106,73. El oráculo del pool de YieldBlox solo comparaba contra la ventana anterior, y se tomaron ~$10,2 M en préstamos (Lumen Loop, 2026-05-20) | Un oráculo no debe aceptar cualquier salto | `price_oracle` tiene un **cortacircuitos**: rechaza cambios mayores al 30 % por actualización (`PriceJump`). Solo el admin puede forzar un precio con `override_price`, que queda registrado como evento. Lo cubre el test `circuit_breaker_refuses_manipulated_jumps` |
-| **Comet BLND-USDC, 2026-08-25**: un bug en el pool Comet permitió sacar 717.518 USDC y obligó a cerrar el backstop de Blend v2 (post-mortem, 2026-08-28) | Una dependencia de la que compones puede congelarse | `credit_pool` lee Blend con llamadas `try_`: si Blend no responde, la posición cuenta como 0 y **pagos, depósitos y retiros siguen funcionando**. Además, como máximo el 80 % del fondo va a Blend (`InvestCap`). Tests: `a_broken_blend_does_not_brick_the_pool` y `at_most_80_percent_goes_to_blend` |
-| **Auditoría Halborn a Peridot**: `env.invoke_contract()` hace panic ante cualquier fallo | Las llamadas entre contratos sin `try_` propagan el fallo | Mismo patrón `try_` en `invested()` |
+| **USTRY/Reflector, Feb 2026.** A single DEX trade moved the price from ~$1.05 to ~$106.73. The YieldBlox pool's oracle only compared against the previous window, and ~$10.2M was borrowed (Lumen Loop, 2026-05-20) | An oracle must not accept any jump | `price_oracle` has a **circuit breaker**: it refuses changes above 30 % per update (`PriceJump`). Only the admin can force a price with `override_price`, which is logged as an event. Covered by `circuit_breaker_refuses_manipulated_jumps` |
+| **Comet BLND-USDC, 2026-08-25.** A bug in the Comet pool let an attacker take 717,518 USDC and forced Blend v2's backstop to wind down (post-mortem, 2026-08-28) | A dependency you compose with can freeze | `credit_pool` reads Blend with `try_` calls. If Blend does not answer, the position counts as 0 and **payments, deposits and withdrawals keep working**. At most 80 % of the pool goes to Blend (`InvestCap`). Tests: `a_broken_blend_does_not_brick_the_pool`, `at_most_80_percent_goes_to_blend` |
+| **Halborn audit of Peridot.** `env.invoke_contract()` panics on any failure | Cross-contract calls without `try_` propagate the failure | Same `try_` pattern in `invested()` |
 
-## 6. Encaje con el bounty "Multi-Contract & Composable DeFi"
+## 6. Fit with the "Multi-Contract & Composable DeFi" bounty
 
-| Requisito | Dónde está |
+| Requirement | Where |
 |---|---|
-| ≥ 3 contratos con llamadas reales entre ellos | 6 contratos propios en 11 instancias, más 2 externos (Reflector y Blend). Flujo de un pago: libreta → guardián → oráculo → fondo → token → tienda |
-| `caatinga.config.ts` con orden de despliegue y cableado | `dependsOn` y 17 hooks `postDeploy` |
-| `ctg wire` | Re-ejecutable (idempotente). Ver FRICTION_LOG #13 |
-| Tests de autorización entre contratos | 25 tests (`cargo test`): invoker auth, `authorize_as_current_contract` hacia Blend, solo-relayer y solo-admin |
-| Documento de riesgos de composabilidad | `docs/risks.md` y la sección 5 de este documento |
-| Repo, diagrama y artefactos | README, `docs/architecture.md` y `caatinga.artifacts.json` |
-| Deploy reproducible y `ctg status` en testnet | `ctg deploy --force` + `ctg wire`; `docs/ctg-status-testnet.txt` |
-| Video ≤ 3 min y friction log | Video de 2:51 (link en la entrega) y `FRICTION_LOG.md` (14 filas) |
+| ≥ 3 contracts with real cross-contract calls | 6 of our contracts in 11 instances, plus 2 external ones (Reflector and Blend). A payment flows libreta → guard → oracle → pool → token → shop |
+| `caatinga.config.ts` with deploy order and wiring | `dependsOn` and 17 `postDeploy` hooks |
+| `ctg wire` | Re-runnable; the wiring hooks are idempotent (see FRICTION_LOG #4–5) |
+| Cross-contract auth tests | 25 tests (`cargo test`): invoker auth, `authorize_as_current_contract` toward Blend, relayer-only and admin-only |
+| Composability risks doc | `docs/risks.md` and section 5 above |
+| Repo, diagram and artifacts | README, `docs/architecture.md`, `caatinga.artifacts.json` |
+| Reproducible deploy and `ctg status` on testnet | `ctg deploy --force` + `ctg wire`; `docs/ctg-status-testnet.txt` |
+| Video ≤ 3 min and friction log | 2:51 video and `FRICTION_LOG.md` (19 issues plus verbatim output) |

@@ -1,76 +1,55 @@
-# Riesgos de composabilidad
+# Composability risks
 
-Dicho de frente: los contratos **no están auditados** y corren en testnet con un dólar de prueba.
+To be upfront: the contracts are **not audited** and run on testnet with test assets.
 
-## 1. Actualización de dependencias
+## 1. Dependency upgrades
 
-En Soroban, un contrato actualizado (`update_current_contract_wasm`) **conserva su dirección y su
-storage**. La libreta guarda direcciones, no código: si el guardián o el oráculo cambiaran de
-comportamiento, la libreta no se enteraría.
+On Soroban, an upgraded contract (`update_current_contract_wasm`) **keeps its address and its storage**. The libreta stores addresses, not code: if the guard or the oracle changed behaviour, the libreta would not notice.
 
-- **Hoy ningún contrato expone `upgrade`.** Los cinco son inmutables. Para cambiar una pieza,
-  se despliega una nueva y una nueva libreta; Caatinga registra el nuevo `contractId` y
-  `wasmHash` en `caatinga.artifacts.json`, así que el cambio queda en el historial de Git.
-- Cada contrato expone `version()`, y `postDeployRead` lo verifica tras cada despliegue.
-- Antes de cada demo, `ctg status` compara los hashes desplegados con los locales.
-- **Riesgo que sí queda:** el `admin` del guardián puede cambiar los parámetros de margen
-  (`set_params`), y el `admin` del oráculo puede cambiar el relayer. Ambos son de confianza.
-  En producción irían detrás de un multisig con timelock.
+- **No contract exposes `upgrade` today.** All six are immutable. To change a piece, a new one is deployed along with a new libreta. Caatinga records the new `contractId` and `wasmHash` in `caatinga.artifacts.json`, so every change is in Git history.
+- Every contract exposes `version()`, and `postDeployRead` checks the wiring after each deploy.
+- Before each demo, `ctg status` compares the deployed hashes with the local ones.
+- **Remaining risk:** the guard's `admin` can change the margin parameters (`set_params`), and the oracle's `admin` can change the relayer or force a price (`override_price`). Both are trusted. In production they would sit behind a multisig with a timelock.
 
-## 2. Reentrada
+## 2. Re-entrancy
 
-El host de Soroban **prohíbe** que un contrato vuelva a entrar en sí mismo mientras está en la
-pila (`Error(Context, InvalidAction)`). Por eso no hay guards de reentrada en storage: nunca se
-dispararían y costarían lecturas en cada llamada.
+The Soroban host **forbids** a contract from re-entering itself while it is on the call stack (`Error(Context, InvalidAction)`). That is why there are no re-entrancy guards in storage: they would never fire and would cost a read on every call.
 
-Aun así:
-- Se aplica checks-effects-interactions: la deuda y la libreta se escriben **antes** de llamar
-  al pool o al token.
-- El test `host_rejects_reentry_from_a_hostile_dependency` monta un guardián hostil que intenta
-  llamar de nuevo a `libreta.pay` desde `check_borrow`. El test exige que la llamada anidada nunca
-  tenga éxito y que salga como máximo un pago. Si una versión futura del host lo permitiera,
-  el test fallaría.
+Even so:
+- Checks-effects-interactions is applied: the debt and the tab are written **before** calling the pool or the token.
+- The test `host_rejects_reentry_from_a_hostile_dependency` sets up a hostile guard that tries to call `libreta.pay` again from `check_borrow`. The test requires the nested call never to succeed and at most one payment to go out. If a future host version allowed it, the test would fail.
 
-## 3. Dependencias hostiles o defectuosas
+## 3. Hostile or faulty dependencies
 
-- **Oráculo:** un precio manipulado o viejo es el riesgo principal. Mitigaciones: rechazo de
-  precio de más de 1 h para crear deuda, un solo relayer autorizado y precio > 0. Las
-  liquidaciones aceptan cualquier precio, para que un oráculo caído no bloquee el cierre de riesgo.
-  **Cortacircuitos (desde 2026-12-06):** una actualización del relayer no puede mover el precio más
-  de un 30 % (`PriceJump`). Lo motivó el ataque USTRY/Reflector de feb-2026 (~$10,2 M prestados
-  contra un precio inflado 100x en un pool de Blend). Solo el admin puede saltarlo con
-  `override_price`, que emite un evento `override` visible on-chain.
-- **Token de colateral:** en testnet es nuestro tBTC; en producción sería un BTC puenteado expuesto como SAC, y su emisor/puente sería un riesgo de confianza adicional.
-- **El pool solo presta a la libreta cableada**, una sola vez. Un tercero no puede pedir prestado.
+- **Oracle.** A manipulated or stale price is the main risk. Mitigations:
+  - a price older than 1 hour is refused for new debt;
+  - only one authorised relayer can publish;
+  - the price must be greater than zero;
+  - liquidations accept any price, so a dead oracle cannot block closing risk.
+- **Circuit breaker (since 2026-12-06).** A relayer update cannot move the price by more than 30 % (`PriceJump`). It was motivated by the Feb-2026 USTRY/Reflector attack, where ~$10.2M was borrowed against a 100x-inflated price in a Blend pool. Only the admin can bypass it with `override_price`, which emits an `override` event visible on-chain.
+- **Collateral token.** On testnet it is our tBTC. In production it would be a bridged BTC exposed as a SAC, and its issuer or bridge would be an extra trust assumption.
+- **The pool lends only to its wired libreta**, set once. A third party cannot borrow.
+- **Blend (external dependency).** `credit_pool_blend` supplies up to 80 % of its dollars to Blend's `TestnetV2` pool.
+  - If Blend freezes or changes, as Blend v2's backstop did after the Comet incident of 2026-08-25, `invested()` uses `try_get_reserve` and `try_get_positions` and counts the position as 0.
+  - Payments, deposits and withdrawals keep working with the local liquidity (test `a_broken_blend_does_not_brick_the_pool`).
+  - Whatever stays in Blend is recovered with `divest` when Blend answers again.
+- **Etherfuse feed.** It trusts a relayer that copies Etherfuse's public API. It is only a benchmark rate: no money flow depends on it, and `set_rate` refuses values above 100 %.
 
-- **Blend (dependencia externa):** el `credit_pool_blend` deposita hasta el 80 % de sus dólares
-  en el pool `TestnetV2` de Blend. Si Blend se congela o cambia (como el backstop de v2 tras el
-  incidente Comet de 2026-08-25), `invested()` usa `try_get_reserve`/`try_get_positions` y cuenta
-  la posición como 0: pagos, depósitos y retiros siguen funcionando con la liquidez local (test
-  `a_broken_blend_does_not_brick_the_pool`). Lo que quede en Blend se recupera con `divest` cuando
-  Blend responda.
-- **Feed de Etherfuse:** confía en un relayer que copia la API pública de Etherfuse. Solo es una
-  tasa de referencia: ningún flujo de dinero depende de ella, y `set_rate` rechaza valores > 100 %.
+## 4. Non-root authorization
 
-## 4. Autorización no-raíz
+`repay` and `liquidate` require the payer to also authorise the nested token `transfer`. The tests build that tree explicitly with `mock_auths` and check that it **fails** without the sub-invocation.
 
-`repay` y `liquidate` piden que quien paga autorice también el `transfer` anidado del token.
-Los tests construyen ese árbol explícitamente con `mock_auths` y comprueban que **falla** sin la
-sub-invocación. La libreta nunca usa `authorize_as_current_contract`: no lo necesita, porque
-siempre es el llamador directo de lo que mueve con su propio saldo. El `credit_pool` **sí** lo usa,
-y solo para una cosa: al depositar en Blend, Blend mueve los tokens con `transfer(pool, blend, n)`,
-una llamada un nivel por debajo del pool. El pool pre-autoriza exactamente esa transferencia
-(contrato, función y argumentos fijos), nada más.
+The libreta never uses `authorize_as_current_contract`. It does not need it, because it is always the direct caller of whatever it moves from its own balance.
 
-## 5. Riesgos económicos aceptados
+The `credit_pool` **does** use it, for exactly one thing. When it supplies to Blend, Blend moves the tokens with `transfer(pool, blend, n)`, a call one level below the pool. The pool pre-authorises exactly that transfer (fixed contract, function and arguments), nothing else.
 
-- **Deuda incobrable:** si el bitcoin cae más rápido de lo que liquidan, el pool asume la pérdida.
-  No hay fondo de seguro.
-- **Sin interés en el tiempo:** solo hay una comisión fija por pago (0,5 %).
-- **Libreta acotada:** guarda las últimas 50 líneas por usuario. El historial completo vive en
-  los eventos `pay`.
+## 5. Accepted economic risks
 
-## 6. Renta de storage (TTL)
+- **Bad debt.** If bitcoin falls faster than liquidators act, the pool takes the loss. There is no insurance fund.
+- **No interest over time.** There is only a fixed fee per payment (0.5 %).
+- **Bounded statement.** The libreta keeps the last 50 lines per user. The full history lives in the `pay` events.
 
-Tras desplegar, el TTL está al mínimo y el primer usuario pagaría la renta (issue #359 de
-Caatinga). `scripts/extend.sh` la prepaga antes de la demo.
+## 6. Storage rent (TTL) and emergencies
+
+- **TTL.** Right after deploy, TTLs are at the minimum and the first user would pay the rent (Caatinga issue #359). `scripts/extend.sh` prepays it. Since 2026-12-06 every contract also extends its instance and persistent entries to 30 days whenever they are used.
+- **Emergency pause.** `credit_pool.set_paused` (admin only) stops new credit and deposits. Withdrawals and repayments are never blocked.

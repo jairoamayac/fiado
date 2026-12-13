@@ -1,39 +1,30 @@
-# Fiado: la libreta de la tienda, en Soroban
+# Fiado: the corner-shop tab, on Soroban
 
-## La idea
+## The idea
 
-En cualquier tienda de barrio de Latinoamérica existe la **libreta del fiado**. El tendero te
-conoce, sabe que tienes con qué responder, y anota: "Doña Marta, $12.000, leche y pan". Pagas
-después. No vendes nada para comprar hoy.
+Every neighbourhood shop in Latin America keeps a **"fiado" notebook**. The shopkeeper knows you, knows you can pay, and writes it down: "Doña Marta, $12,000, milk and bread". You pay later. You don't sell anything to buy today.
 
-**Fiado** lleva esa libreta a Stellar. Tienes bitcoin y no lo quieres vender (pierdes exposición y,
-en muchos países, realizas una ganancia gravable). Hoy no hay un BTC canónico en Stellar
-testnet, así que la demo usa **tBTC**; en producción sería un BTC puenteado (SAC). Con Fiado:
+**Fiado** brings that notebook to Stellar. You hold bitcoin and don't want to sell it: you would lose the exposure and, in many countries, realise a taxable gain. There is no canonical BTC on Stellar testnet, so the demo uses **tBTC**; in production it would be a bridged or anchored BTC exposed as a SAC. With Fiado:
 
-1. **Depositas tu bitcoin** como respaldo en tu libreta.
-2. **Pagas a quien sea en dólares** (fUSD): cada pago pide prestado *exactamente* ese monto
-   al fondo de crédito y queda como una línea en tu libreta: a quién, cuánto, comisión y memo.
-3. **Tu mandato lo hacen cumplir los contratos**: tope por pago, tope diario y un margen mínimo
-   (150 %). Si el bitcoin cae, el guardián rechaza los pagos riesgosos.
-4. **Cualquiera puede "cobrar" una libreta en mora**: si el margen baja de 120 %, un liquidador
-   paga parte de la deuda y recibe BTC con un 5 % de bono. Es permisionless, no hay un keeper
-   privilegiado.
-5. **Los ahorradores ponen la plata del fondo** y ganan la comisión de cada pago (0,5 %).
+1. **You deposit your bitcoin** as backing in your tab (the *libreta*).
+2. **You pay anyone in dollars.** Each payment borrows *exactly* that amount from the credit pool and becomes a line in your tab: to whom, how much, the fee and a memo.
+3. **The contracts enforce your mandate:** a per-payment cap, a daily cap and a minimum backing of 150 %. If bitcoin falls, the guard refuses risky payments.
+4. **Anyone can collect a past-due tab.** If backing drops below 120 %, a liquidator repays part of the debt and receives BTC with a 5 % bonus. It is permissionless: there is no privileged keeper.
+5. **Savers fund the pool** and earn the fee on every payment (0.5 %). Idle dollars earn in Blend.
 
-Inspirado en Ardoise (pagar desde tu bitcoin sin venderlo, con un mandato que los contratos
-hacen cumplir), simplificado para Stellar y para que quepa en un hackathon.
+Inspired by Ardoise (pay from your bitcoin without selling it, with a mandate the contracts enforce), simplified for Stellar.
 
-## Por qué es componible
+## Why it is composable
 
-Cada responsabilidad vive en su propio contrato y se llaman entre sí:
+Each responsibility lives in its own contract, and they call each other:
 
-| Contrato | Rol | Llama a |
+| Contract | Role | Calls |
 |---|---|---|
-| `test_token` ×2 | Tokens SEP-41 de prueba: tBTC (colateral) y fUSD (préstamo), con faucet | — |
-| `price_oracle` | Precio BTC/USD con marca de tiempo | — |
-| `margin_guard` | Calcula el margen y dice sí/no a nueva deuda | `price_oracle` |
-| `credit_pool` | Fondo de ahorradores; solo presta a la libreta cableada | fUSD |
-| `libreta` | Cuenta del usuario: colateral, mandato, pagos, estado de cuenta, liquidación | `margin_guard`, `credit_pool`, tBTC, fUSD |
+| `test_token` ×2 | SEP-41 test tokens: tBTC (collateral) and fUSD (the dollar), with a faucet | — |
+| `price_oracle` | BTC/USD price with a timestamp and a circuit breaker | — |
+| `yield_feed` | Etherfuse bond yields | — |
+| `margin_guard` | Computes the backing ratio and says yes or no to new debt | `price_oracle` |
+| `credit_pool` | Savers' pool. Lends only to its wired libreta, invests idle dollars in Blend | token, Blend, `yield_feed` |
+| `libreta` | The user's account: collateral, mandate, payments, statement, liquidation | `margin_guard`, `credit_pool`, tBTC, dollar token |
 
-El guardián y el oráculo son intercambiables: la libreta solo conoce sus direcciones, que
-Caatinga resuelve y cablea. Ver [architecture.md](architecture.md).
+The guard and the oracle are swappable: the libreta only knows their addresses, which Caatinga resolves and wires. See [architecture.md](architecture.md).

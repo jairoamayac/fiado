@@ -128,9 +128,9 @@ const clay = (name: string, alt: string) => ({ size = 96, className }: C) => (
 
 export const ClayLibreta = clay("libreta", "Libreta");
 export const ClayCoin = clay("coin", "Bitcoin");
-export const ClayDollar = clay("dollar", "Dólar");
-export const ClayShield = clay("shield", "Guardián");
-export const ClayPiggy = clay("piggy", "Ahorro");
-export const ClayShop = clay("shop", "Tienda");
-export const ClayGavel = clay("gavel", "Cobro");
-export const ClayChart = clay("chart", "Precio");
+export const ClayDollar = clay("dollar", "Dollar");
+export const ClayShield = clay("shield", "Guard");
+export const ClayPiggy = clay("piggy", "Savings");
+export const ClayShop = clay("shop", "Shop");
+export const ClayGavel = clay("gavel", "Collect");
+export const ClayChart = clay("chart", "Price");

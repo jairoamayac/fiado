@@ -37,7 +37,7 @@ export const useFiado = () => useContext(C);
 
 export function FiadoProvider({ children }: { children: ReactNode }) {
   const w = useWallet();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const q = new URLSearchParams(location.search);
   const [mk, setMk] = useState<MarketId>((["usdc", "blend"].includes(q.get("m") ?? "") ? q.get("m") : "fusd") as MarketId);
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem("fiado.theme") as Theme) || "cuaderno");
@@ -94,7 +94,7 @@ export function FiadoProvider({ children }: { children: ReactNode }) {
       });
       return true;
     } catch (e) {
-      toast.error(label, { id, description: humanize(e, ctx) });
+      toast.error(label, { id, description: humanize(e, ctx, lang) });
       return false;
     } finally { setBusy(false); refresh(); }
   }, [w.address, w.sign, t, refresh]);

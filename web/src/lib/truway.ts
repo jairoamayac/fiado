@@ -91,8 +91,8 @@ export async function downloadProofOfSpend(lines: Line[], ctx: { libreta: string
 import type { Sale } from "./stellar";
 
 export const PUC = {
-  cash: { code: "1110", name: "Bancos (fondos disponibles)" },
-  sales: { code: "4135", name: "Comercio al por mayor y al por menor" },
+  cash: { code: "1110", name: "Bancos (bank / available funds)" },
+  sales: { code: "4135", name: "Comercio al por mayor y al por menor (retail and wholesale sales)" },
 } as const;
 
 export function journalCsv(sales: Sale[], ctx: { shop: string; currency: string; libreta: string }) {
@@ -103,7 +103,7 @@ export function journalCsv(sales: Sale[], ctx: { shop: string; currency: string;
   sales.slice().reverse().forEach((s, i) => {
     const date = new Date(s.ts * 1000).toISOString().slice(0, 10);
     const proof = `https://stellar.expert/explorer/testnet/tx/${s.tx}`;
-    const desc = "Venta a credito Fiado (pagada al instante por el fondo)";
+    const desc = "Fiado credit sale (paid instantly by the pool)";
     const cust = `${s.customer.slice(0, 5)}…${s.customer.slice(-4)}`;
     rows.push([i + 1, date, "CO_PUC", PUC.cash.code, PUC.cash.name, n(s.amount), "0.00", ctx.currency, desc, cust, proof].join(","));
     rows.push([i + 1, date, "CO_PUC", PUC.sales.code, PUC.sales.name, "0.00", n(s.amount), ctx.currency, desc, cust, proof].join(","));

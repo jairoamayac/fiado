@@ -71,11 +71,11 @@ export async function write(signer: Signer, from: string, contract: string, fn: 
   tx = await server.prepareTransaction(tx);
   const signed = await signer(tx);
   const sent = await server.sendTransaction(signed);
-  if (sent.status === "ERROR") throw new Error("La red rechazó la transacción");
+  if (sent.status === "ERROR") throw new Error("The network rejected the transaction");
   for (let i = 0; i < 40; i++) {
     const r = await server.getTransaction(sent.hash);
     if (r.status === "SUCCESS") return sent.hash;
-    if (r.status === "FAILED") throw new Error("La transacción falló on-chain");
+    if (r.status === "FAILED") throw new Error("The transaction failed on-chain");
     await new Promise((ok) => setTimeout(ok, 1000));
   }
   throw new Error("Tiempo de espera agotado");
@@ -83,7 +83,7 @@ export async function write(signer: Signer, from: string, contract: string, fn: 
 
 export async function friendbot(addr: string) {
   const r = await fetch(`https://friendbot.stellar.org/?addr=${addr}`);
-  if (!r.ok && r.status !== 400) throw new Error("Friendbot no respondió");
+  if (!r.ok && r.status !== 400) throw new Error("Friendbot did not respond");
 }
 
 export async function accountExists(addr: string) {
@@ -136,20 +136,46 @@ export async function salesTo(libreta: string, shop: string): Promise<Sale[]> {
   return out.sort((a, b) => b.ts - a.ts);
 }
 
-// Contract error codes -> Spanish. The first `Error(Contract, #N)` in the diagnostics is the root cause.
-const CODES: Record<string, Record<number, string>> = {
-  libreta: { 1: "monto inválido", 2: "primero fija tu mandato", 3: "supera tu tope por pago", 4: "supera tu tope diario", 5: "esa libreta no está en mora", 6: "máximo 50 % de la deuda por cobro", 7: "colateral insuficiente", 8: "comisión inválida" },
-  guard: { 1: "el precio del oráculo está viejo (>1 h): corre el relayer", 2: "el guardián dijo no: tu margen quedaría bajo 150 %" },
-  pool: { 1: "pool sin borrower", 2: "monto inválido", 3: "el pool no tiene liquidez suficiente", 4: "no tienes tantas shares" },
-  token: { 1: "monto negativo", 2: "saldo insuficiente", 3: "allowance insuficiente", 4: "ya usaste el faucet con esta dirección" },
+type L3 = { en: string; es: string; pt: string };
+const E = (en: string, es: string, pt: string): L3 => ({ en, es, pt });
+const CODES: Record<string, Record<number, L3>> = {
+  libreta: {
+    1: E("invalid amount", "monto inválido", "valor inválido"),
+    2: E("set your mandate first", "primero fija tu mandato", "defina seu mandato primeiro"),
+    3: E("over your per-payment limit", "supera tu tope por pago", "acima do seu limite por pagamento"),
+    4: E("over your daily limit", "supera tu tope diario", "acima do seu limite diário"),
+    5: E("that tab is not past due", "esa libreta no está en mora", "essa caderneta não está inadimplente"),
+    6: E("at most 50 % of the debt per collection", "máximo 50 % de la deuda por cobro", "no máximo 50 % da dívida por cobrança"),
+    7: E("not enough backing", "colateral insuficiente", "garantia insuficiente"),
+    8: E("invalid fee", "comisión inválida", "taxa inválida"),
+  },
+  guard: {
+    1: E("the oracle price is stale (>1 h)", "el precio del oráculo está viejo (>1 h)", "o preço do oráculo está desatualizado (>1 h)"),
+    2: E("the guard said no: your backing would drop below 150 %", "el guardián dijo no: tu respaldo quedaría bajo 150 %", "o guardião recusou: sua garantia ficaria abaixo de 150 %"),
+  },
+  pool: {
+    1: E("pool has no borrower", "el fondo no tiene borrower", "o fundo não tem tomador"),
+    2: E("invalid amount", "monto inválido", "valor inválido"),
+    3: E("the pool does not have enough liquidity", "el fondo no tiene liquidez suficiente", "o fundo não tem liquidez suficiente"),
+    4: E("you don't have that many shares", "no tienes tantas partes", "você não tem tantas cotas"),
+    8: E("investment cap reached (80 %)", "tope de inversión alcanzado (80 %)", "limite de investimento atingido (80 %)"),
+    9: E("the pool is paused: new credit is stopped", "el fondo está en pausa: no hay crédito nuevo", "o fundo está pausado: sem crédito novo"),
+  },
+  token: {
+    1: E("negative amount", "monto negativo", "valor negativo"),
+    2: E("insufficient balance", "saldo insuficiente", "saldo insuficiente"),
+    3: E("insufficient allowance", "allowance insuficiente", "allowance insuficiente"),
+    4: E("this address already used the faucet", "ya usaste el faucet con esta dirección", "este endereço já usou o faucet"),
+  },
 };
-export function humanize(e: unknown, ctx = "libreta"): string {
+/** Contract error → a plain sentence in the user's language. The first `Error(Contract, #N)` is the root cause. */
+export function humanize(e: unknown, ctx = "libreta", lang: "en" | "es" | "pt" = "en"): string {
   const m = String((e as Error)?.message || e);
-  if (/trustline/i.test(m)) return "te falta la trustline de USDC en tu wallet";
+  if (/trustline/i.test(m)) return { en: "your wallet needs a USDC trustline", es: "a tu wallet le falta la trustline de USDC", pt: "sua carteira precisa de uma trustline de USDC" }[lang];
   const codes = [...m.matchAll(/Error\(Contract, #(\d+)\)/g)].map((x) => +x[1]);
   if (codes.length) {
-    if (/check_borrow|fresh_price/.test(m) && CODES.guard[codes[0]]) return CODES.guard[codes[0]];
-    if (CODES[ctx]?.[codes[0]]) return CODES[ctx][codes[0]];
+    if (/check_borrow|fresh_price/.test(m) && CODES.guard[codes[0]]) return CODES.guard[codes[0]][lang];
+    if (CODES[ctx]?.[codes[0]]) return CODES[ctx][codes[0]][lang];
   }
   return m.length > 240 ? m.slice(0, 240) + "…" : m;
 }

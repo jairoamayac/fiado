@@ -107,7 +107,7 @@ Fiado is not a hackathon throwaway: it is the credit rail for the businesses [Tr
 
 Extra: the problem, value proposition, competitors and business model are validated with Raven in [docs/validation.md](docs/validation.md).
 
-The docs in `docs/` are written in Spanish. This README and the app are in English, and the app also speaks Spanish and Portuguese.
+Everything in this repository is in English. The app is in English, Spanish and Portuguese.
 
 ## How a payment works
 

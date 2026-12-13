@@ -1,98 +1,92 @@
-# Arquitectura
+# Architecture
 
-Cada flecha es una llamada real entre contratos (cross-contract call). Los nodos punteados son
-protocolos externos que no controlamos.
+Every arrow is a real cross-contract call. Double-bordered nodes are external protocols we do not control.
 
 ```mermaid
 flowchart LR
-    U((Usuario)) -->|pay / deposit / repay / withdraw| L[libreta]
-    Liq((Liquidador)) -->|liquidate| L
-    S((Ahorrador)) -->|deposit / withdraw| P[credit_pool]
+    U((User)) -->|pay / deposit / repay / withdraw| L[libreta]
+    Liq((Liquidator)) -->|liquidate| L
+    S((Saver)) -->|deposit / withdraw| P[credit_pool]
 
     L -->|check_borrow, is_liquidatable,<br/>collateral_for, ratio| G[margin_guard]
     G -->|lastprice| O[price_oracle]
     L -->|borrow, repaid| P
-    P -->|transfer pool→tienda| T[dólar: fUSD · USDC]
-    L -->|transfer user→libreta,<br/>libreta→user/liquidador| X[tBTC]
+    P -->|transfer pool→shop| T[dollar: fUSD · USDC]
+    L -->|transfer user→libreta,<br/>libreta→user/liquidator| X[tBTC]
     L -->|transfer payer→pool| T
 
     P -->|submit supply/withdraw,<br/>get_reserve, get_positions| B[[Blend pool TestnetV2]]
     P -->|benchmark → rate| F[yield_feed]
 
-    W((Relayer Worker<br/>llave propia)) -->|set_price ≤30 %/update| O
+    W((Relayer Worker<br/>own key)) -->|set_price ≤30 %/update| O
     W -->|set_rate| F
     REF[[Reflector BTC/USD]] -.->|lastprice| W
-    ETF[[API Etherfuse]] -.->|current_basis_points| W
+    ETF[[Etherfuse API]] -.->|current_basis_points| W
     A((Admin)) -->|override_price · set_paused · invest/divest| O & P
 ```
 
-## Contratos
+## Contracts
 
-| Contrato | Instancias | Rol | Guarda dinero |
+| Contract | Instances | Role | Holds money |
 |---|---|---|---|
-| `libreta` | 3 (fUSD, Blend USDC, Circle USDC) | Posición, mandato y libreta de cada usuario; orquesta pagos | tBTC de respaldo |
-| `credit_pool` | 3 | Fondo de ahorradores; presta solo a su libreta; invierte lo ocioso en Blend | Dólares |
-| `margin_guard` | 1 (compartido) | Reglas de margen: 150 % para abrir deuda, 120 % para cobrar | No |
-| `price_oracle` | 1 | Precio BTC/USD con cortacircuitos de 30 % | No |
-| `yield_feed` | 1 | Tasas de los bonos de Etherfuse (CETES, TESOURO, USTRY) | No |
-| `test_token` | 2 (tBTC, fUSD) | Tokens de prueba emitidos por nosotros | — |
+| `libreta` | 3 (fUSD, Blend USDC, Circle USDC) | Each user's position, mandate and statement; orchestrates payments | tBTC backing |
+| `credit_pool` | 3 | Savers' pool. Lends only to its libreta and invests idle dollars in Blend | Dollars |
+| `margin_guard` | 1 (shared) | Margin rules: 150 % to open debt, 120 % to collect | No |
+| `price_oracle` | 1 | BTC/USD price with a 30 % circuit breaker | No |
+| `yield_feed` | 1 | Etherfuse bond yields (CETES, TESOURO, USTRY) | No |
+| `test_token` | 2 (tBTC, fUSD) | Test tokens we issue | — |
 
-Tres mercados con el **mismo WASM**: solo cambia el token de dólar en `deployArgs`. Eso es la
-composabilidad que pide el bounty, no copias del código.
+Three markets run the **same WASM**; only the dollar token in `deployArgs` changes. That is the composability the bounty asks for, not copies of the code.
 
-## Flujo de `pay(user, payee, amount, memo)`
+## Flow of `pay(user, payee, amount, memo)`
 
-1. `user.require_auth()`: la única firma del flujo.
-2. Libreta revisa el **mandato**: tope por pago y tope diario.
-3. Libreta → `margin_guard.check_borrow(collateral, debt_after)` → `price_oracle.lastprice()`.
-   Si el precio tiene más de 1 h o el margen queda bajo 150 %, el pago se rechaza.
-4. Libreta actualiza la deuda y la libreta (efectos antes que interacciones).
-5. Libreta → `credit_pool.borrow(payee, amount, fee)`. El pool exige `borrower.require_auth()`,
-   y el host lo satisface solo porque la libreta es el **llamador directo** (invoker auth).
-6. Si el pool no tiene efectivo suficiente, **retira la diferencia de Blend** (`ensure_liquid`).
+1. `user.require_auth()`: the only signature in the flow.
+2. The libreta checks the **mandate**: per-payment cap and daily cap.
+3. Libreta → `margin_guard.check_borrow(collateral, debt_after)` → `price_oracle.lastprice()`. If the price is older than 1 hour or the backing would drop below 150 %, the payment is refused.
+4. The libreta updates the debt and the statement (effects before interactions).
+5. Libreta → `credit_pool.borrow(payee, amount, fee)`. The pool requires `borrower.require_auth()`, and the host satisfies it only because the libreta is the **direct caller** (invoker auth).
+6. If the pool is short on cash, it **pulls the difference back from Blend** (`ensure_liquid`).
 7. Pool → `token.transfer(pool → payee)`.
 
-## Árboles de autorización (probados)
+## Authorization trees (tested)
 
-| Llamada | Quién firma | Árbol |
+| Call | Who signs | Tree |
 |---|---|---|
-| `libreta.pay` | usuario | `libreta.pay` (sin sub-invocaciones: `pool.borrow` usa invoker auth) |
-| `libreta.repay` | quien paga | `libreta.repay` → `token.transfer(payer → pool)` (auth no-raíz) |
-| `libreta.liquidate` | liquidador | `libreta.liquidate` → `token.transfer(liq → pool)` |
-| `credit_pool.invest` | admin | `credit_pool.invest` → Blend `submit`; el pool pre-autoriza **solo** `token.transfer(pool → blend, n)` con `authorize_as_current_contract` |
-| `credit_pool.borrow` llamada por terceros | — | siempre falla: no son el borrower cableado |
+| `libreta.pay` | user | `libreta.pay` (no sub-invocations: `pool.borrow` uses invoker auth) |
+| `libreta.repay` | payer | `libreta.repay` → `token.transfer(payer → pool)` (non-root auth) |
+| `libreta.liquidate` | liquidator | `libreta.liquidate` → `token.transfer(liq → pool)` |
+| `credit_pool.invest` | admin | `credit_pool.invest` → Blend `submit`. The pool pre-authorises **only** `token.transfer(pool → blend, n)` with `authorize_as_current_contract` |
+| `credit_pool.borrow` called by anyone else | — | Always fails: they are not the wired borrower |
 
-## Revisión contra el checklist de seguridad Soroban (Raven, `stellar-dev/smart-contracts`, 2026-12-06)
+## Review against the Soroban security checklist (Raven, `stellar-dev/smart-contracts`, 2026-12-06)
 
-| # | Punto del checklist | Estado en Fiado |
+| # | Checklist item | Status in Fiado |
 |---|---|---|
-| 1 | Toda función privilegiada pide `require_auth` de una dirección guardada en storage | ✅ admin y relayer se leen de storage; ninguna función confía en una dirección que pasa el llamador |
-| 2 | Re-auth en cada capa (sin replay por middleware) | ✅ `pay`, `repay`, `withdraw`, `liquidate`, `deposit` y `set_mandate` autorizan al dueño en la capa de entrada |
-| 3 | Inicialización única | ✅ `__constructor` en todos (no hay `initialize`) |
-| 4 | Llamadas solo a contratos permitidos | ✅ token, pool, guardián, oráculo y Blend se fijan en el constructor o por el admin, nunca por argumento del usuario |
-| 5 | Aritmética y signos | ✅ `overflow-checks = true` en release; montos ≤ 0 rechazados (`BadAmount`) |
-| 6 | Claves de storage tipadas | ✅ enums `#[contracttype]` |
-| 8 | TTL | ✅ **desde 2026-12-06**: instancia y entradas persistentes (posición, mandato, gasto diario, libreta, partes, tasas) se extienden a 30 días en cada uso |
-| 9 | Validar retornos de otros contratos | ✅ precio con antigüedad máxima y cortacircuitos de 30 %; lecturas de Blend con `try_` (si Blend falla, cuenta 0 y el pool sigue) |
-| 10 | Loops acotados | ✅ la libreta guarda máximo 50 líneas por usuario |
-| — | Pausa de emergencia | ✅ **desde 2026-12-06**: `credit_pool.set_paused` frena crédito nuevo y depósitos; retiros y repagos nunca se bloquean |
-| — | Upgrades | Contratos inmutables (sin `update_current_contract_wasm`): no hay llave que pueda cambiar el código. Una corrección = nuevo despliegue con `ctg deploy` |
-| — | Build verificable (SEP-55) | ⏳ pendiente para mainnet |
-| — | Análisis estático (Scout de CoinFabrik) | ⏳ pendiente para mainnet |
+| 1 | Every privileged function calls `require_auth` on an address loaded from storage | ✅ Admin and relayer are read from storage; no function trusts a caller-supplied address |
+| 2 | Re-auth at every layer (no middleware replay) | ✅ `pay`, `repay`, `withdraw`, `liquidate`, `deposit` and `set_mandate` authorise the owner at the entry layer |
+| 3 | Initialization only once | ✅ `__constructor` everywhere, no `initialize` |
+| 4 | Calls only to allowed contracts | ✅ Token, pool, guard, oracle and Blend are set in the constructor or by the admin, never by a user argument |
+| 5 | Arithmetic and signs | ✅ `overflow-checks = true` in release; amounts ≤ 0 rejected (`BadAmount`) |
+| 6 | Typed storage keys | ✅ `#[contracttype]` enums |
+| 8 | TTL | ✅ **Since 2026-12-06**: instance and persistent entries (position, mandate, daily spend, statement, shares, rates) extend to 30 days on every use |
+| 9 | Validate return values from other contracts | ✅ Maximum price age and a 30 % circuit breaker; Blend read with `try_` calls (if Blend fails, it counts as 0 and the pool keeps working) |
+| 10 | Bounded loops | ✅ The libreta keeps at most 50 lines per user |
+| — | Emergency pause | ✅ **Since 2026-12-06**: `credit_pool.set_paused` stops new credit and deposits; withdrawals and repayments are never blocked |
+| — | Upgrades | Immutable contracts, no `update_current_contract_wasm`: no key can change the code. A fix means a new deploy with `ctg deploy` |
+| — | Verifiable builds (SEP-55) | ⏳ Planned before mainnet |
+| — | Static analysis (CoinFabrik Scout) | ⏳ Planned before mainnet |
 
-## Despliegue y cableado (Caatinga)
+## Deploy and wiring (Caatinga)
 
-Orden resuelto por `dependsOn` en [`caatinga.config.ts`](../caatinga.config.ts):
+The order is resolved by `dependsOn` in [`caatinga.config.ts`](../caatinga.config.ts):
 
 ```
 tbtc, fusd, price_oracle, yield_feed → margin_guard(oracle) → credit_pool×3(token)
   → libreta×3(tbtc, token, pool, guard)
 ```
 
-Las dependencias que un constructor no puede resolver (circulares o externas) van como hooks
-`postDeploy`, que `ctg wire` puede re-ejecutar sin romper nada:
+Dependencies a constructor cannot resolve (circular or external) are `postDeploy` hooks, which `ctg wire` can re-run without breaking anything:
 
-- `credit_pool*.set_borrower(libreta*)`: el pool necesita a la libreta, que necesita al pool.
-  Es de una sola escritura; repetirla con la misma libreta no hace nada.
-- `credit_pool_blend.set_strategy(Blend)` y `credit_pool*.set_feed(yield_feed)`.
-- `price_oracle.set_relayer` y `yield_feed.set_relayer` → la llave del Worker.
+- `credit_pool*.set_borrower(libreta*)`: the pool needs the libreta, which needs the pool. It is write-once; repeating it with the same libreta does nothing.
+- `credit_pool_blend.set_strategy(Blend)` and `credit_pool*.set_feed(yield_feed)`.
+- `price_oracle.set_relayer` and `yield_feed.set_relayer`, pointing to the Worker's key.
