@@ -21,6 +21,7 @@ Submission for the Caatinga (GrantFox) bounty **Multi-Contract & Composable DeFi
 |---|---|
 | 🌐 **Live app** (testnet, no sign-up demo) | https://fiado.jairoamayac.workers.dev |
 | 🎬 **Demo video** (2:51, English) | [video/fiado-demo.mp4](video/fiado-demo.mp4) |
+| 💡 **The product** | [Problem, value proposition, business model](#-the-product) · [Roadmap](#️-roadmap) |
 | 🛠️ **Caatinga friction log** | **[FRICTION_LOG.md](FRICTION_LOG.md)**: 19 issues with steps, impact, workaround and timings |
 | 📜 **Contracts on testnet** | [Deployed contracts](#deployed-on-testnet) |
 | 🧾 **On-chain proof** | [Transactions](#on-chain-proof) |
@@ -41,6 +42,52 @@ Submission for the Caatinga (GrantFox) bounty **Multi-Contract & Composable DeFi
 | 🟠 | **Single-contract deploy skips hooks** | `ctg deploy <contract>` never runs that contract's `postDeploy` wiring |
 | 🟡 | **Measured: `ctg build` 5.0 s vs `cargo` 0.6 s** | Builds once per instance (11) instead of once per crate (6) |
 | 🟡 | **`ctg status` noise** | 88 of its 104 output lines are the same binding warning |
+
+## 💡 The product
+
+### The problem
+
+In Latin America, people **save in crypto but live in cash and informal credit**:
+
+- **57.7M** Latin Americans held digital assets by early 2025, and stablecoins make up most of the region's **US$1.5T** in crypto flows from 2022 to 2025. **122M** adults have unequal access to banking (Lumen Loop, *State of stablecoins in Latin America*, Jun 2026).
+- To pay for groceries, a bitcoin saver has to **sell**: they lose the upside, pay spreads, and in some countries trigger a tax event.
+- The alternative is **"fiado"**, credit written in the corner shop's notebook. The shop carries all the risk, there is no collateral, and collecting is informal. Businesses that sell on credit struggle to know **who owes, how much and since when**.
+
+### The value proposition
+
+| For | Fiado gives | Instead of |
+|---|---|---|
+| **People who save in BTC** | Pay any shop in dollars **without selling**, within limits they set themselves (per payment, per day) | Selling BTC, or a credit card that requires a credit history they don't have |
+| **Shops and businesses** | Paid in full, **instantly**, with **zero credit risk**, and the sale lands ready for their books (Truway journal) | Lending from their own till and collecting informally |
+| **Dollar savers** | Earn the 0.5 % of every payment, and idle dollars earn in Blend | Dollars sitting idle |
+
+**In one line:** the corner-shop tab, but the bitcoin backs it, the shop gets paid now, and the rules are enforced by contracts.
+
+### The business model
+
+| Revenue | How it works | Status |
+|---|---|---|
+| **Payment fee (0.5 %)** | Paid by the buyer on each payment. Today 100 % goes to savers; the product split is **80 % savers / 20 % Fiado** (one parameter in `credit_pool`) | Fee live on testnet; split planned |
+| **Yield spread** | Idle pool liquidity earns in Blend (~15 % APR on Blend's testnet USDC reserve, Dec 2026). Part of it can fund the treasury | Live on testnet |
+| **B2B through Truway** | Businesses that sell on credit get Fiado as a payment option, bundled with Truway's accounting SaaS | Export live; bundle planned |
+| **Free for merchants** | Getting paid by QR costs the shop nothing: the key to adoption against card fees | Live |
+
+**Illustration, not a forecast:** at US$1M of monthly payment volume, the 0.5 % fee is US$5,000 a month. Savers get US$4,000 and Fiado US$1,000, plus the yield spread on idle liquidity.
+
+**Hypotheses we still have to prove:** willingness to pay 0.5 % (interviews with 10 shops and 20 BTC holders); a trusted BTC issuer on Stellar (anchor or Writz-style light client); consumer-credit rules per country. Full validation with sources: [docs/validation.md](docs/validation.md).
+
+## 🗺️ Roadmap
+
+Fiado is not a hackathon throwaway: it is the credit rail for the businesses [Truway](#built-by-truway) already works with.
+
+| Phase | When | What ships | Done when |
+|---|---|---|---|
+| **0 · Testnet MVP** ✅ | Dec 2026 | 6 contracts / 11 instances; Reflector, Blend, Etherfuse and Truway integrations; no sign-up demo; EN/ES/PT app | Live today: [fiado.jairoamayac.workers.dev](https://fiado.jairoamayac.workers.dev) |
+| **1 · Pilot readiness** | Q1 2027 | 80/20 fee split; per-user signing (Privy) only; Scout static analysis and SEP-55 verifiable builds; a historical event indexer (RPC keeps ~1 day); choose the real-BTC issuer | 5 shops from Truway's network test it on testnet with real customers |
+| **2 · Mainnet, capped** | Q2 2027 | Mainnet with per-payment and per-pool caps; Circle USDC on Blend mainnet; real BTC as collateral; independent audit before raising caps | First US$10,000 of verifiable payment volume on Stellar Expert |
+| **3 · Grow the rail** | H2 2027 | Lower collateral with on-chain repayment history (reputation); local stablecoins (COP, BRL, MXN) as payout; native Truway ledger events on repayment | US$100,000 monthly volume and 3 countries |
+
+**What we need to get there:** a security audit, initial liquidity for the savers' pool, and a licensed partner for fiat payouts (anchor or SDP).
 
 ## Bounty checklist
 
