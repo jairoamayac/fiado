@@ -98,7 +98,7 @@ Fiado is not a hackathon throwaway: it is the credit rail for the businesses [Tr
 | `ctg wire` | Re-runnable: the wiring hooks are idempotent. The two seed hooks (mint and deposit) add liquidity again on each run ([FRICTION_LOG.md #4–5](FRICTION_LOG.md#wiring-and-redeploy-design)) |
 | Tests of cross-contract auth | 25 tests, see [Tests](#tests) |
 | Docs on composability risks | [docs/risks.md](docs/risks.md) |
-| Architecture diagram | [docs/architecture.md](docs/architecture.md) |
+| Architecture diagram | [docs/architecture.md](docs/architecture.md): C4 levels 1–4, component interfaces, data model, sequence diagrams (pay, invest, liquidate, relayer), deployment diagram. ADRs in [docs/architecture-decisions.md](docs/architecture-decisions.md) |
 | Artifacts file | [caatinga.artifacts.json](caatinga.artifacts.json) |
 | Reproducible deploy | [Reproduce it](#reproduce-it) and [scripts/demo.sh](scripts/demo.sh) |
 | `ctg status` on testnet | [docs/ctg-status-testnet.txt](docs/ctg-status-testnet.txt) |
